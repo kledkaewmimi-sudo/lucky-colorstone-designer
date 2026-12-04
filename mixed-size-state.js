@@ -82,16 +82,35 @@ export function transitionBraceletSizeMode(state = {}, targetMode, catalog = [])
   const selectedStones = Array.isArray(state.selectedStones) ? state.selectedStones : [];
 
   if (nextMode === MIXED_BEAD_SIZE_MODE) {
-    if (currentMode === '2') {
-      return { ok: false, reason: 'two_mm_not_supported_in_mixed_mode', unsupportedStones: getSelectedStoneItems(selectedStones).map((item) => ({ stoneId: String(item.stoneId || item.id || ''), size: Number(item.size) })) };
+    const selectedStoneItems = getSelectedStoneItems(selectedStones);
+    if (currentMode === '2' && selectedStoneItems.length > 0) {
+      return { ok: false, reason: 'two_mm_not_supported_in_mixed_mode', unsupportedStones: selectedStoneItems.map((item) => ({ stoneId: String(item.stoneId || item.id || ''), size: Number(item.size) })) };
     }
     const initialPlacingSize = currentMode === MIXED_BEAD_SIZE_MODE
       ? normalizeMixedPlacingSize(state.mixedPlacingSize)
-      : Number(currentMode);
+      : currentMode === '2' ? 6 : Number(currentMode);
     return { ok: true, state: { ...state, beadSize: MIXED_BEAD_SIZE_MODE, mixedPlacingSize: initialPlacingSize } };
   }
 
   if (currentMode === MIXED_BEAD_SIZE_MODE) {
+    const validation = validateMixedSequenceForFixedSize(selectedStones, catalog, nextMode);
+    if (!validation.ok) return validation;
+    return {
+      ok: true,
+      state: {
+        ...state,
+        beadSize: nextMode,
+        mixedPlacingSize: Number(nextMode),
+        selectedStones: selectedStones.map((item) => (
+          String(item?.componentType || item?.type || 'stone').toLowerCase() === 'stone'
+            ? { ...item, size: Number(nextMode) }
+            : item
+        ))
+      }
+    };
+  }
+
+  if (currentMode === '2' || nextMode === '2') {
     const validation = validateMixedSequenceForFixedSize(selectedStones, catalog, nextMode);
     if (!validation.ok) return validation;
     return {
