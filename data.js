@@ -1305,6 +1305,7 @@ function normalizeSpacerRecord(record, index = 0) {
     },
     categoryId: record.categoryId || record.collection || "spacer",
     compatibleBeadSizes: record.compatibleBeadSizes ?? record.compatible_sizes_mm ?? record.business?.compatibleBeadSizes ?? null,
+    compatibleBeadSizes: record.compatibleBeadSizes ?? record.compatible_sizes_mm ?? record.business?.compatibleBeadSizes ?? null,
     type: record.type || "spacer",
     collection: record.collection || "spacer",
     color: record.color || "",
