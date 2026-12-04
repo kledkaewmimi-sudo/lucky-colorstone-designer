@@ -1,4 +1,4 @@
-const PHYSICAL_STONE_SIZES = new Set([4, 6, 10]);
+const PHYSICAL_STONE_SIZES = new Set([2, 4, 6, 10]);
 
 function getAuthoritativeStoneVariant(component = {}, catalogStone = null) {
   const size = Number(component.size ?? component.sizeMm);
