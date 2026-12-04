@@ -1,6 +1,6 @@
 export const BRACELET_FIT_TOLERANCE_MM = 2;
 export const MIXED_COMPLETION_WINDOW_MM = 5;
-const PHYSICAL_STONE_SIZES_MM = new Set([4, 6, 10]);
+const PHYSICAL_STONE_SIZES_MM = new Set([2, 4, 6, 10]);
 
 function positiveNumber(value) {
   const number = Number(value);
