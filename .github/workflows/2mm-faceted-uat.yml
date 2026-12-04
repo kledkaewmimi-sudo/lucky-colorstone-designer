@@ -1,0 +1,33 @@
+name: 2mm Faceted UAT Checks
+
+on:
+  push:
+    branches:
+      - feature/2mm-faceted-uat
+  pull_request:
+    branches:
+      - uat
+
+permissions:
+  contents: read
+
+jobs:
+  two-mm-faceted-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run 2mm Faceted regression tests
+        run: >-
+          node --test
+          tests/mixed-size-state.test.mjs
+          tests/mixed-size-geometry.test.mjs
+          tests/mixed-size-pricing.test.mjs
+          tests/component-compatibility.test.mjs
+          tests/two-mm-faceted-catalog.test.mjs
+          tests/two-mm-faceted-ui.test.mjs
