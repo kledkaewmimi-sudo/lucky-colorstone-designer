@@ -4512,7 +4512,7 @@ async function handleApiRequest(req, res, urlObj) {
 
       if (itemType === 'stone') {
         const sizeMm = Number(entry.size_mm);
-        if (![4, 6, 10].includes(sizeMm)) return;
+        if (![2, 4, 6, 10].includes(sizeMm)) return;
         const key = `${catalogItemId}|${sizeMm}`;
         const summary = summaries.stones.get(key) || { catalogItemId, sizeMm, totalQuantity: 0, totalCost: 0 };
         summary.totalQuantity += quantity;
