@@ -448,7 +448,7 @@ const DOM = {
 // ==========================================
 const WRIST_SIZES = Array.from({ length: 13 }, (_, i) => 14.0 + i * 0.5); // 14.0, 14.5, ..., 20.0
 const TOLERANCE_CM = 1.5; // Adding 1.5 cm standard padding for bracelets
-const ALLOWED_BEAD_SIZES = Object.freeze(['4', '6', '10']);
+const ALLOWED_BEAD_SIZES = Object.freeze(['2', '4', '6', '10']);
 const SHIPPING_FIELD_CONFIG = Object.freeze([
   { key: 'recipientName', label: 'ชื่อผู้รับ', domKey: 'shippingRecipientName' },
   { key: 'phoneNumber', label: 'เบอร์โทรศัพท์', domKey: 'shippingPhoneNumber' },
@@ -4976,7 +4976,7 @@ function getResolvedLayoutFitEligibility(resolvedLayout) {
     usedLengthMm: summary.totalUsedLengthMm,
     targetLengthMm: summary.braceletLengthMm,
     fixedComponentLengthMm: State.beadSize === 'mixed' ? 0 : parseInt(State.beadSize, 10),
-    supportedComponentLengthsMm: [4, 6, 10]
+    supportedComponentLengthsMm: State.beadSize === '2' ? [2] : [4, 6, 10]
   });
 }
 
@@ -8643,7 +8643,7 @@ function createResolvedBraceletLayout(braceletConfig, braceletComponentList, { i
     usedLengthMm: capacityMetrics.totalUsedLengthMm,
     targetLengthMm: capacityMetrics.braceletLengthMm,
     fixedComponentLengthMm: braceletConfig.beadSizeMode === 'mixed' ? 0 : braceletConfig.placingSizeMm,
-    supportedComponentLengthsMm: [4, 6, 10]
+    supportedComponentLengthsMm: braceletConfig.beadSizeMode === '2' ? [2] : [4, 6, 10]
   });
   const placedCount = loopComponents.filter((component) => component.type !== 'empty').length;
   const sumPlacedDiameter = capacityMetrics.totalUsedLengthMm;
