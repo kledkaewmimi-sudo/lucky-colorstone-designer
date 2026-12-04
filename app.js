@@ -8154,7 +8154,7 @@ function renderCatalogGrid() {
         ? getBerylVisualImage(0)
         : withCatalogImageVersion(stone.image, stone),
       imageAlt: stone.name,
-      nameTh: String(stone.nameTh || '').replace(/\\s*2\\s*มิล(?:ลิเมตร)?\\s*$/u, ''),
+      nameTh: String(stone.nameTh || '').replace(/\s*2\s*มิล(?:ลิเมตร)?\s*$/u, ''),
       nameEn: stone.name,
       priceText: catalogPrice === null ? 'Select a size' : formatDisplayPrice(catalogPrice),
       badge: String(State.beadSize) === '2' ? null : getProductCardBadge('stones', stone.id, catalogCurrentSize),
