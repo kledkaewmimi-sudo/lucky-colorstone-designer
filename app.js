@@ -384,7 +384,6 @@ const DOM = {
   step3PreviewCard: document.getElementById('step3PreviewCard'),
   mixedToggleBtns: document.querySelectorAll('.mixed-toggle-btn'),
   catalogTypeFilter: document.getElementById('catalogTypeFilter'),
-  catalogModeBanner: document.getElementById('catalogModeBanner'),
   catalogTypeTabs: document.querySelectorAll('.catalog-type-tab'),
   catalogFiltersContainer: document.getElementById('catalogFiltersContainer'),
   stoneCatalogGrid: document.getElementById('stoneCatalogGrid'),
@@ -6102,7 +6101,7 @@ function buildStoneCard({
       img.remove();
       const placeholder = document.createElement('span');
       placeholder.className = 'stone-card-media-label stone-card-media-label--pending';
-      placeholder.textContent = '2mm Faceted · รอรูปภาพ';
+      placeholder.textContent = ' ';
       imgCont.appendChild(placeholder);
     }, { once: true });
     img.alt = imageAlt;
@@ -8055,12 +8054,6 @@ function syncCatalogSectionFilter() {
     });
   }
 
-  if (DOM.catalogModeBanner) {
-    const isTwoMmFaceted = String(State.beadSize) === '2';
-    DOM.catalogModeBanner.hidden = !isTwoMmFaceted;
-    DOM.catalogModeBanner.textContent = isTwoMmFaceted ? '2mm Faceted · หินเจียระไนเท่านั้น' : '';
-  }
-
   if (DOM.charmSectionMount) {
     DOM.charmSectionMount.hidden = safeActiveSection === 'stones';
     DOM.charmSectionMount.style.display = safeActiveSection === 'stones' ? 'none' : '';
@@ -8161,10 +8154,10 @@ function renderCatalogGrid() {
         ? getBerylVisualImage(0)
         : withCatalogImageVersion(stone.image, stone),
       imageAlt: stone.name,
-      nameTh: stone.nameTh,
+      nameTh: String(stone.nameTh || '').replace(/\\s*2\\s*มิล(?:ลิเมตร)?\\s*$/u, ''),
       nameEn: stone.name,
       priceText: catalogPrice === null ? 'Select a size' : formatDisplayPrice(catalogPrice),
-      badge: getProductCardBadge('stones', stone.id, catalogCurrentSize),
+      badge: String(State.beadSize) === '2' ? null : getProductCardBadge('stones', stone.id, catalogCurrentSize),
       soldOut,
       isSelected: selectedCount > 0,
       selectedClassName: 'stone-card-selected',
@@ -9225,6 +9218,13 @@ function renderBraceletCanvas(resolvedLayout = createCurrentBraceletResolvedLayo
         
         const img = document.createElementNS("http://www.w3.org/2000/svg", "image");
         img.setAttributeNS("http://www.w3.org/1999/xlink", "href", getComponentRenderImageUrl(component));
+        // Keep the selected 2mm bead visibly represented on the bracelet even if
+        // its catalog image URL is temporarily unavailable. The color base bead
+        // and faceted sheen remain rendered beneath this optional image layer.
+        img.addEventListener('error', () => {
+          img.remove();
+          group.dataset.imageFallback = 'color-faceted-bead';
+        }, { once: true });
         const scaleFactor = 1.3;
         const imgSize = bRadiusPx * 2 * scaleFactor;
         img.setAttribute("x", bx - imgSize / 2);
