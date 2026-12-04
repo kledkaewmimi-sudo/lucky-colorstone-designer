@@ -58,7 +58,7 @@ test('6. one shared in-flight promise collapses overlapping refreshes and clears
 
 test('7. resume events are debounced and refresh does not reset design state', () => {
   assert.match(requestRefresh, /CUSTOMER_CATALOG_RESUME_DEBOUNCE_MS/);
-  assert.match(catalogRefresh, /if \(renderStep3AfterRefresh && State\.currentStep === 3\) renderStep3\(\)/);
+  assert.match(catalogRefresh, /if \(renderStep3AfterRefresh && State\.currentStep === 3 && catalogChanged\) renderStep3\(\)/);
   assert.doesNotMatch(catalogRefresh, /State\.selectedStones\s*=|resetStep3DesignState|State\.wristSize\s*=/);
 });
 

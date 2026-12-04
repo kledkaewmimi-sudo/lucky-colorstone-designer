@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/2mm-faceted-uat
+      - feature/2mm-ui-polish-uat
   pull_request:
     branches:
       - uat

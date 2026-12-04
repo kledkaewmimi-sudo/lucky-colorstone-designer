@@ -1322,7 +1322,8 @@ option {
 .bead-size-card[data-bead-size="6"] { order: 1; }
 .bead-size-card[data-bead-size="10"] { order: 2; }
 .bead-size-card[data-bead-size="4"] { order: 3; }
-.bead-size-card[data-bead-size="mixed"] { order: 4; }
+.bead-size-card[data-bead-size="2"] { order: 4; }
+.bead-size-card[data-bead-size="mixed"] { order: 5; }
 
 .bead-size-preview-mixed {
   display: flex;
@@ -7924,3 +7925,26 @@ body:has(.lumi-shell){height:100%;overflow:hidden;overscroll-behavior:none}
 .bead-size-faceted-caption { color: #85689b; font-size: 8px; font-weight: 700; letter-spacing: .12em; }
 .catalog-mode-banner { margin: 10px 0 12px; padding: 9px 12px; border: 1px solid rgba(133, 104, 155, .22); border-radius: 12px; background: #faf6ff; color: #684b80; font-size: 12px; font-weight: 700; }
 .stone-card-media-label--pending { display: grid; place-items: center; width: 100%; min-height: 92px; padding: 12px; color: #76568e; background: linear-gradient(135deg,#faf6ff,#f1e9f8); font-size: 11px; text-align: center; }
+
+/* 2mm option follows 4mm in the size picker and uses the same wrist preview. */
+#stepView2 .bead-size-card[data-bead-size="mixed"] { order: 1; }
+#stepView2 .bead-size-card[data-bead-size="10"] { order: 2; }
+#stepView2 .bead-size-card[data-bead-size="6"] { order: 3; }
+#stepView2 .bead-size-card[data-bead-size="4"] { order: 4; }
+#stepView2 .bead-size-card[data-bead-size="2"] { order: 5; }
+
+/* Keep 2mm catalog cards visually populated while the remote gemstone asset is unavailable. */
+.stone-card-media-label--pending {
+  min-height: 100%;
+  font-size: 0;
+  background: radial-gradient(circle at 50% 38%, #fff 0%, #f7f0ff 48%, #eee4f8 100%);
+}
+.stone-card-media-label--pending::before {
+  content: '';
+  display: block;
+  width: 32px;
+  height: 32px;
+  clip-path: polygon(50% 0, 100% 34%, 80% 100%, 20% 100%, 0 34%);
+  background: linear-gradient(135deg, #fff 0%, #d9c6ee 32%, #9270b5 68%, #f5eafa 100%);
+  filter: drop-shadow(0 3px 5px rgba(95, 65, 130, .2));
+}
