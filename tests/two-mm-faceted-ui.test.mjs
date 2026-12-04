@@ -34,3 +34,23 @@ test('selecting a 2mm stone adds a physical 2mm component to the bracelet render
   assert.match(app, /getComponentRenderImageUrl\(component\)/);
   assert.match(app, /group\.dataset\.imageFallback = 'color-faceted-bead'/);
 });
+
+test('fixed 2mm designer exposes stones only and never shows mixed placement controls', () => {
+  assert.match(app, /'2': Object\.freeze\(\['stones'\]\)/);
+  assert.match(app, /function isStoneAvailableForCurrentBeadSize\(stone\)[\s\S]*?stoneSupportsSize\(stone, getCurrentBeadSizeMm\(\)\)/);
+  assert.match(app, /DOM\.mixedSizeSelectorBar\.hidden = State\.beadSize !== MIXED_BEAD_SIZE_MODE/);
+  assert.match(app, /function getCurrentBeadSizeMm\(\)[\s\S]*?return mode === MIXED_BEAD_SIZE_MODE[\s\S]*?: Number\(mode\)/);
+});
+
+test('fixed 2mm stone placement uses the selected fixed size, not the mixed placing size', () => {
+  assert.match(app, /const placedSize = State\.beadSize === 'mixed' \? State\.mixedPlacingSize : parseInt\(State\.beadSize\)/);
+  assert.match(app, /const newBead = createStoneSelectionItem\(stoneId, placedSize, State\.uniqueCounter\)/);
+  assert.match(app, /State\.selectedStones\.push\(newBead\)/);
+  assert.match(app, /supportedComponentLengthsMm: State\.beadSize === '2' \? \[2\] : \[4, 6, 10\]/);
+});
+
+test('fixed 2mm mode excludes charms and spacers from the designer categories', () => {
+  assert.match(app, /'2': Object\.freeze\(\['stones'\]\)/);
+  assert.match(app, /function getAllowedDesignerCategories\([\s\S]*?DESIGNER_CATEGORY_RULES_BY_BEAD_SIZE\[normalizedSize\]/);
+  assert.match(app, /function ensureCurrentDesignMatchesBeadSize\([\s\S]*?removeInvalidDesignerItemsForBeadSize/);
+});
