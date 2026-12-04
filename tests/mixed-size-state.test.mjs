@@ -52,6 +52,28 @@ test('2mm is a fixed faceted size and is excluded from mixed placement filters',
   assert.equal(result.reason, 'two_mm_not_supported_in_mixed_mode');
 });
 
+test('fixed-size transitions involving 2mm validate catalog support before converting stones', () => {
+  const faceted = { id: 'faceted', sizes: [2] };
+  const fourOnly = { id: 'four-only', sizes: [4] };
+  const shared = { id: 'shared', sizes: [2, 4] };
+  const fromTwo = transitionBraceletSizeMode({ beadSize: '2', selectedStones: [{ componentType: 'stone', stoneId: 'faceted', size: 2 }] }, '4', [faceted, fourOnly]);
+  assert.equal(fromTwo.ok, false);
+  assert.equal(fromTwo.reason, 'unsupported_stones');
+  const toTwo = transitionBraceletSizeMode({ beadSize: '4', selectedStones: [{ componentType: 'stone', stoneId: 'four-only', size: 4 }] }, '2', [faceted, fourOnly]);
+  assert.equal(toTwo.ok, false);
+  assert.equal(toTwo.reason, 'unsupported_stones');
+  const convertible = transitionBraceletSizeMode({ beadSize: '4', selectedStones: [{ componentType: 'stone', stoneId: 'shared', size: 4 }] }, '2', [shared]);
+  assert.equal(convertible.ok, true);
+  assert.equal(convertible.state.selectedStones[0].size, 2);
+});
+
+test('empty 2mm mode can enter mixed mode with a valid mixed placing size', () => {
+  const result = transitionBraceletSizeMode({ beadSize: '2', selectedStones: [] }, 'mixed', []);
+  assert.equal(result.ok, true);
+  assert.equal(result.state.beadSize, 'mixed');
+  assert.equal(result.state.mixedPlacingSize, 6);
+});
+
 test('mixed placing size changes do not mutate placed stones and invalid values normalize safely', () => {
   const state = { beadSize: 'mixed', mixedPlacingSize: 4, selectedStones: stones([4, 6, 10]) };
   const changed = setMixedPlacingSize(state, 10);
