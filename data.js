@@ -408,7 +408,7 @@ function normalizeStoneRecord(record, index = 0) {
     p4: Number(record.p4 || record.price || 0),
     p6: Number(record.p6 || record.price || 0),
     p10: Number(record.p10 ?? legacyP8 ?? record.price ?? 0),
-    manualCost2mm: normalizeManualCost(record.manualCost2mm),
+    ...(record.manualCost2mm !== undefined ? { manualCost2mm: normalizeManualCost(record.manualCost2mm) } : {}),
     manualCost4mm: normalizeManualCost(record.manualCost4mm),
     manualCost6mm: normalizeManualCost(record.manualCost6mm),
     manualCost10mm: normalizeManualCost(record.manualCost10mm),
