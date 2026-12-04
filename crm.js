@@ -662,7 +662,7 @@ function getPurchaseCatalogName(item) { return item?.name?.th || item?.nameTh ||
 function getPurchaseThumbnail(entry) { const type = purchaseCategory(entry), fallback = type === 'other' ? PURCHASE_SUPPLY_PLACEHOLDER : IMAGE_THUMB_PLACEHOLDER, catalogItemId = entry.catalog_item_id || entry.stone_id; const item = catalogItemId ? getPurchaseCatalog(type).find((candidate) => candidate.id === catalogItemId) : null; const image = item?.image?.primary || item?.image || ''; return { src: image ? withCatalogImageVersion(image, item) : fallback, fallback }; }
 function renderPurchaseThumbnail(entry, className = 'purchase-thumb') { const thumbnail = getPurchaseThumbnail(entry); return `<span class="${className}"><img src="${escapeHtml(thumbnail.src)}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${thumbnail.fallback}'"></span>`; }
 function updatePurchaseUnitCost() { const e = purchaseElements(); const unit = purchaseUnitLabel(e.type.value); document.getElementById('purchaseUnitCost').textContent = `${formatPurchaseMoney(Number(e.cost.value || 0) / Number(e.qty.value || 1))} / ${unit}`; }
-function updatePurchaseSizes() { const e = purchaseElements(); if (e.type.value !== 'stone') return; const stone = getPurchaseCatalog('stone').find((item) => item.id === e.item.value); const sizes = (stone?.sizes || [4, 6, 10]).map(Number).filter((size) => [2, 4, 6, 10].includes(size)); e.size.innerHTML = sizes.map((size) => `<option value="${size}">${size}mm</option>`).join(''); }
+function updatePurchaseSizes() { const e = purchaseElements(); if (e.type.value !== 'stone') return; const stone = getPurchaseCatalog('stone').find((item) => item.id === e.item.value); const sizes = (stone?.sizes || [2, 4, 6, 10]).map(Number).filter((size) => [2, 4, 6, 10].includes(size)); e.size.innerHTML = sizes.map((size) => `<option value="${size}">${size}mm</option>`).join(''); }
 function updatePurchaseCustomStoneMode() { const e = purchaseElements(); const isCustomStone = e.type.value === 'stone' && e.item.value === CUSTOM_STONE_OPTION; const needsFreeText = e.type.value === 'other' || isCustomStone; e.otherName.hidden = !needsFreeText; e.otherName.required = needsFreeText; e.otherName.placeholder = isCustomStone ? 'ชื่อหิน' : 'ชื่อรายการ'; }
 function setPurchaseType(category = 'stone') { const e = purchaseElements(); const normalized = PURCHASE_CATEGORY_LABELS[category] ? category : 'stone'; e.type.value = normalized; const isStone = normalized === 'stone'; const isOther = normalized === 'other'; document.querySelectorAll('[data-purchase-type]').forEach((tab) => tab.classList.toggle('is-active', tab.dataset.purchaseType === normalized)); e.item.hidden = isOther; e.item.required = !isOther; e.size.hidden = !isStone; e.size.required = isStone; e.qty.placeholder = isStone ? 'จำนวนเม็ด' : 'จำนวนชิ้น'; e.item.innerHTML = `<option value="">${isOther ? '' : `เลือก${PURCHASE_CATEGORY_LABELS[normalized]}`}</option>` + getPurchaseCatalog(normalized).map((item) => `<option value="${escapeHtml(item.id)}">${escapeHtml(getPurchaseCatalogName(item))}</option>`).join('') + (isStone ? `<option value="${CUSTOM_STONE_OPTION}">+ หินอื่นๆ</option>` : ''); updatePurchaseCustomStoneMode(); updatePurchaseSizes(); updatePurchaseUnitCost(); }
 function resetPurchaseForm() { const e = purchaseElements(); document.getElementById('purchaseForm').reset(); e.edit.value = ''; e.date.value = new Date().toISOString().slice(0, 10); document.getElementById('purchaseCancelEdit').hidden = true; setPurchaseType('stone'); }
@@ -1506,7 +1506,7 @@ function renderStoneInventoryCatalogLegacy(stones) {
       </td>
       <td data-label="Price">
         <div style="font-size: 11px; line-height: 1.4; display: flex; flex-direction: column; gap: 2px;">
-          <span>2mm: <strong>฿${stone.p2 || 0}</strong></span>
+          ${stone.p2 !== undefined ? `<span>2mm: <strong>฿${stone.p2 || 0}</strong></span>` : ''}
           <span>4mm: <strong>฿${stone.p4 || 0}</strong></span>
           <span>6mm: <strong>฿${stone.p6 || 0}</strong></span>
           <span>10mm: <strong>฿${stone.p10 || 0}</strong></span>
@@ -3449,7 +3449,7 @@ async function handleSaveStoneType(e) {
     id: idVal,
     name: nameEn,
     nameTh: nameTh,
-    p2: p2,
+    ...(sizes.includes(2) ? { p2 } : {}),
     p4: p4,
     p6: p6,
     p10: p10,
