@@ -1,4 +1,4 @@
-const PHYSICAL_STONE_SIZES = new Set([4, 6, 10]);
+const PHYSICAL_STONE_SIZES = new Set([2, 4, 6, 10]);
 
 export function normalizePhysicalStoneSize(size) {
   const numericSize = Number(size);

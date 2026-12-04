@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-23",
+  "updatedAt": "2026-12-04",
   "safetyLevels": {
     "none": "No network or filesystem mutation outside QA evidence.",
     "fixture": "May mutate local fixture state only.",
@@ -501,6 +501,148 @@
       "suites": [],
       "runner": "node-test",
       "evidence": "reports/qa/quarantine/analytics-uat.json"
+    },
+    {
+      "id": "catalog.2mm-faceted",
+      "title": "2mm faceted catalog and price integrity",
+      "category": "catalog",
+      "canonicalPath": "tests/two-mm-faceted-catalog.test.mjs",
+      "purpose": "Verify the seven UAT 2mm faceted records, p2 pricing, and fixture parity.",
+      "command": "node --test tests/two-mm-faceted-catalog.test.mjs",
+      "dependencies": [
+        "node"
+      ],
+      "requiredEnv": [],
+      "safety": {
+        "level": "none",
+        "writes": "none",
+        "network": "none"
+      },
+      "status": "active",
+      "lastVerified": "2026-12-04",
+      "productAreas": [
+        "catalog",
+        "pricing",
+        "step3"
+      ],
+      "tags": [
+        "catalog",
+        "2mm",
+        "faceted",
+        "pricing"
+      ],
+      "suites": [
+        "catalog"
+      ],
+      "runner": "node-test",
+      "evidence": "reports/qa/catalog/latest.json"
+    },
+    {
+      "id": "catalog.component-compatibility",
+      "title": "Charm and spacer bead-size compatibility",
+      "category": "catalog",
+      "canonicalPath": "tests/component-compatibility.test.mjs",
+      "purpose": "Ensure legacy components remain 4/6/10mm-compatible and 2mm compatibility requires explicit approval metadata.",
+      "command": "node --test tests/component-compatibility.test.mjs",
+      "dependencies": [
+        "node"
+      ],
+      "requiredEnv": [],
+      "safety": {
+        "level": "none",
+        "writes": "none",
+        "network": "none"
+      },
+      "status": "active",
+      "lastVerified": "2026-12-04",
+      "productAreas": [
+        "catalog",
+        "charms",
+        "spacers",
+        "step3"
+      ],
+      "tags": [
+        "catalog",
+        "compatibility",
+        "2mm",
+        "charms",
+        "spacers"
+      ],
+      "suites": [
+        "catalog"
+      ],
+      "runner": "node-test",
+      "evidence": "reports/qa/catalog/latest.json"
+    },
+    {
+      "id": "layout.2mm-faceted-ui",
+      "title": "2mm Faceted Step 2 and Step 3 UI contract",
+      "category": "layout",
+      "canonicalPath": "tests/two-mm-faceted-ui.test.mjs",
+      "purpose": "Verify the dedicated Step 2 option, Step 3 mode banner, and stone-only category policy.",
+      "command": "node --test tests/two-mm-faceted-ui.test.mjs",
+      "dependencies": [
+        "node"
+      ],
+      "requiredEnv": [],
+      "safety": {
+        "level": "none",
+        "writes": "none",
+        "network": "none"
+      },
+      "status": "active",
+      "lastVerified": "2026-12-04",
+      "productAreas": [
+        "layout",
+        "step2",
+        "step3"
+      ],
+      "tags": [
+        "layout",
+        "2mm",
+        "step2",
+        "step3"
+      ],
+      "suites": [
+        "layout"
+      ],
+      "runner": "node-test",
+      "evidence": "reports/qa/layout/latest.json"
+    },
+    {
+      "id": "layout.mixed-size-state",
+      "title": "Fixed 2mm and mixed-size state isolation",
+      "category": "layout",
+      "canonicalPath": "tests/mixed-size-state.test.mjs",
+      "purpose": "Verify 2mm fixed mode, 4/6/10 mixed placement, and guest snapshot compatibility.",
+      "command": "node --test tests/mixed-size-state.test.mjs",
+      "dependencies": [
+        "node"
+      ],
+      "requiredEnv": [],
+      "safety": {
+        "level": "none",
+        "writes": "none",
+        "network": "none"
+      },
+      "status": "active",
+      "lastVerified": "2026-12-04",
+      "productAreas": [
+        "layout",
+        "step2",
+        "step3"
+      ],
+      "tags": [
+        "layout",
+        "2mm",
+        "mixed-size",
+        "state"
+      ],
+      "suites": [
+        "layout"
+      ],
+      "runner": "node-test",
+      "evidence": "reports/qa/layout/latest.json"
     }
   ]
 }

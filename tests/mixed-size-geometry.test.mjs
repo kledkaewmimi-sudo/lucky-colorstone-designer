@@ -12,9 +12,9 @@ import { transitionBraceletSizeMode } from '../mixed-size-state.js';
 const app = await readFile(new URL('../app.js', import.meta.url), 'utf8');
 const stone = (sizeMm, id = `stone-${sizeMm}`) => ({ type: 'stone', id, sizeMm });
 const mixedSequence = [stone(4, 'four'), stone(6, 'six'), stone(10, 'ten')];
-const catalog = [{ id: 'four', sizes: [4, 6, 10] }, { id: 'six', sizes: [4, 6, 10] }];
+const catalog = [{ id: 'four', sizes: [4, 6, 10] }, { id: 'six', sizes: [4, 6, 10] }, { id: 'faceted', sizes: [2] }];
 
-for (const sizeMm of [4, 6, 10]) {
+for (const sizeMm of [2, 4, 6, 10]) {
   test(`fixed ${sizeMm}mm geometry remains physical`, () => {
     assert.equal(getTotalUsedLengthMm([stone(sizeMm), stone(sizeMm)]), sizeMm * 2);
   });
@@ -71,6 +71,13 @@ test('fixed to mixed preserves geometry and valid mixed to fixed recalculates ta
   const fixed = transitionBraceletSizeMode(mixed.state, '10', catalog);
   assert.equal(fixed.ok, true);
   assert.equal(getTotalUsedLengthMm(fixed.state.selectedStones.map((item) => ({ type: 'stone', sizeMm: item.size }))), 20);
+});
+
+test('2mm fixed mode cannot transition into mixed placement mode', () => {
+  const state = { beadSize: '2', mixedPlacingSize: 6, selectedStones: [{ componentType: 'stone', stoneId: 'faceted', size: 2 }] };
+  const result = transitionBraceletSizeMode(state, 'mixed', catalog);
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'two_mm_not_supported_in_mixed_mode');
 });
 
 test('difference and 2mm inclusive fit tolerance boundaries are exact', () => {

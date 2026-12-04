@@ -408,6 +408,7 @@ function normalizeStoneRecord(record, index = 0) {
     p4: Number(record.p4 || record.price || 0),
     p6: Number(record.p6 || record.price || 0),
     p10: Number(record.p10 ?? legacyP8 ?? record.price ?? 0),
+    ...(record.manualCost2mm !== undefined ? { manualCost2mm: normalizeManualCost(record.manualCost2mm) } : {}),
     manualCost4mm: normalizeManualCost(record.manualCost4mm),
     manualCost6mm: normalizeManualCost(record.manualCost6mm),
     manualCost10mm: normalizeManualCost(record.manualCost10mm),
@@ -1303,6 +1304,8 @@ function normalizeSpacerRecord(record, index = 0) {
       th: record.name?.th || record.nameTh || record.name?.en || record.nameEn || ""
     },
     categoryId: record.categoryId || record.collection || "spacer",
+    compatibleBeadSizes: record.compatibleBeadSizes ?? record.compatible_sizes_mm ?? record.business?.compatibleBeadSizes ?? null,
+    compatibleBeadSizes: record.compatibleBeadSizes ?? record.compatible_sizes_mm ?? record.business?.compatibleBeadSizes ?? null,
     type: record.type || "spacer",
     collection: record.collection || "spacer",
     color: record.color || "",
@@ -1375,7 +1378,8 @@ export function adaptNormalizedCharmToLegacy(record) {
     contactInsetLeft: normalized.renderTuning.contactInsetLeft,
     contactInsetRight: normalized.renderTuning.contactInsetRight,
     rotation: normalized.renderTuning.rotation,
-    anchor: normalized.renderTuning.anchor
+    anchor: normalized.renderTuning.anchor,
+    compatibleBeadSizes: normalized.compatibleBeadSizes ?? normalized.business?.compatibleBeadSizes ?? null
   };
 }
 
@@ -1397,6 +1401,7 @@ export let SPACER_RECORDS = [];
 export function getStonePriceForSize(stone, size) {
   if (!stone) return 0;
   const sz = parseInt(size);
+  if (sz === 2) return stone.p2 !== undefined ? stone.p2 : 0;
   if (sz === 4) return stone.p4 !== undefined ? stone.p4 : (stone.price || 0);
   if (sz === 10 || sz === 8) return stone.p10 !== undefined ? stone.p10 : (stone.p8 ?? stone.price ?? 0);
   return stone.p6 !== undefined ? stone.p6 : (stone.price || 0); // default to 6mm

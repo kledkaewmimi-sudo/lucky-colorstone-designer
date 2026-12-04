@@ -239,9 +239,11 @@ const DOM = {
   crudStoneId: document.getElementById('crudStoneId'),
   crudStoneNameEn: document.getElementById('crudStoneNameEn'),
   crudStoneNameTh: document.getElementById('crudStoneNameTh'),
+  crudStonePriceP2: document.getElementById('crudStonePriceP2'),
   crudStonePriceP4: document.getElementById('crudStonePriceP4'),
   crudStonePriceP6: document.getElementById('crudStonePriceP6'),
   crudStonePriceP10: document.getElementById('crudStonePriceP10'),
+  crudStoneManualCostP2: document.getElementById('crudStoneManualCostP2'),
   crudStoneManualCostP4: document.getElementById('crudStoneManualCostP4'),
   crudStoneManualCostP6: document.getElementById('crudStoneManualCostP6'),
   crudStoneManualCostP10: document.getElementById('crudStoneManualCostP10'),
@@ -660,7 +662,7 @@ function getPurchaseCatalogName(item) { return item?.name?.th || item?.nameTh ||
 function getPurchaseThumbnail(entry) { const type = purchaseCategory(entry), fallback = type === 'other' ? PURCHASE_SUPPLY_PLACEHOLDER : IMAGE_THUMB_PLACEHOLDER, catalogItemId = entry.catalog_item_id || entry.stone_id; const item = catalogItemId ? getPurchaseCatalog(type).find((candidate) => candidate.id === catalogItemId) : null; const image = item?.image?.primary || item?.image || ''; return { src: image ? withCatalogImageVersion(image, item) : fallback, fallback }; }
 function renderPurchaseThumbnail(entry, className = 'purchase-thumb') { const thumbnail = getPurchaseThumbnail(entry); return `<span class="${className}"><img src="${escapeHtml(thumbnail.src)}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${thumbnail.fallback}'"></span>`; }
 function updatePurchaseUnitCost() { const e = purchaseElements(); const unit = purchaseUnitLabel(e.type.value); document.getElementById('purchaseUnitCost').textContent = `${formatPurchaseMoney(Number(e.cost.value || 0) / Number(e.qty.value || 1))} / ${unit}`; }
-function updatePurchaseSizes() { const e = purchaseElements(); if (e.type.value !== 'stone') return; const stone = getPurchaseCatalog('stone').find((item) => item.id === e.item.value); const sizes = (stone?.sizes || [4, 6, 10]).map(Number).filter((size) => [4, 6, 10].includes(size)); e.size.innerHTML = sizes.map((size) => `<option value="${size}">${size}mm</option>`).join(''); }
+function updatePurchaseSizes() { const e = purchaseElements(); if (e.type.value !== 'stone') return; const stone = getPurchaseCatalog('stone').find((item) => item.id === e.item.value); const fallbackSizes = e.item.value === CUSTOM_STONE_OPTION ? [2, 4, 6, 10] : [4, 6, 10]; const sizes = (stone?.sizes || fallbackSizes).map(Number).filter((size) => [2, 4, 6, 10].includes(size)); e.size.innerHTML = sizes.map((size) => `<option value="${size}">${size}mm</option>`).join(''); }
 function updatePurchaseCustomStoneMode() { const e = purchaseElements(); const isCustomStone = e.type.value === 'stone' && e.item.value === CUSTOM_STONE_OPTION; const needsFreeText = e.type.value === 'other' || isCustomStone; e.otherName.hidden = !needsFreeText; e.otherName.required = needsFreeText; e.otherName.placeholder = isCustomStone ? 'ชื่อหิน' : 'ชื่อรายการ'; }
 function setPurchaseType(category = 'stone') { const e = purchaseElements(); const normalized = PURCHASE_CATEGORY_LABELS[category] ? category : 'stone'; e.type.value = normalized; const isStone = normalized === 'stone'; const isOther = normalized === 'other'; document.querySelectorAll('[data-purchase-type]').forEach((tab) => tab.classList.toggle('is-active', tab.dataset.purchaseType === normalized)); e.item.hidden = isOther; e.item.required = !isOther; e.size.hidden = !isStone; e.size.required = isStone; e.qty.placeholder = isStone ? 'จำนวนเม็ด' : 'จำนวนชิ้น'; e.item.innerHTML = `<option value="">${isOther ? '' : `เลือก${PURCHASE_CATEGORY_LABELS[normalized]}`}</option>` + getPurchaseCatalog(normalized).map((item) => `<option value="${escapeHtml(item.id)}">${escapeHtml(getPurchaseCatalogName(item))}</option>`).join('') + (isStone ? `<option value="${CUSTOM_STONE_OPTION}">+ หินอื่นๆ</option>` : ''); updatePurchaseCustomStoneMode(); updatePurchaseSizes(); updatePurchaseUnitCost(); }
 function resetPurchaseForm() { const e = purchaseElements(); document.getElementById('purchaseForm').reset(); e.edit.value = ''; e.date.value = new Date().toISOString().slice(0, 10); document.getElementById('purchaseCancelEdit').hidden = true; setPurchaseType('stone'); }
@@ -1504,6 +1506,7 @@ function renderStoneInventoryCatalogLegacy(stones) {
       </td>
       <td data-label="Price">
         <div style="font-size: 11px; line-height: 1.4; display: flex; flex-direction: column; gap: 2px;">
+          ${stone.p2 !== undefined ? `<span>2mm: <strong>฿${stone.p2 || 0}</strong></span>` : ''}
           <span>4mm: <strong>฿${stone.p4 || 0}</strong></span>
           <span>6mm: <strong>฿${stone.p6 || 0}</strong></span>
           <span>10mm: <strong>฿${stone.p10 || 0}</strong></span>
@@ -1597,7 +1600,7 @@ function formatInventoryStonePrice(stone) {
 function createStonePurchaseCostIndex(summaries = []) {
   return summaries.reduce((index, summary) => {
     const catalogItemId = String(summary?.catalogItemId || '').trim(), sizeMm = Number(summary?.sizeMm), weightedUnitCost = Number(summary?.weightedUnitCost);
-    if (catalogItemId && [4, 6, 10].includes(sizeMm) && Number.isFinite(weightedUnitCost) && weightedUnitCost >= 0) index.set(`${catalogItemId}|${sizeMm}`, weightedUnitCost);
+    if (catalogItemId && [2, 4, 6, 10].includes(sizeMm) && Number.isFinite(weightedUnitCost) && weightedUnitCost >= 0) index.set(`${catalogItemId}|${sizeMm}`, weightedUnitCost);
     return index;
   }, new Map());
 }
@@ -1650,7 +1653,7 @@ function formatInventoryCatalogCost(catalogItemId, costIndex, manualCost = null)
 
 function formatInventoryStoneSizeStatus(stone) {
   const enabledSizes = new Set(Array.isArray(stone?.sizes) ? stone.sizes.map(Number) : []);
-  return [4, 6, 10]
+  return [2, 4, 6, 10]
     .map((size) => `${size}mm${enabledSizes.has(size) ? ' ✓' : ''}`)
     .join(' / ');
 }
@@ -3309,13 +3312,14 @@ async function openAddStoneForm() {
   DOM.stoneCrudForm.reset();
   DOM.crudStoneInStock.checked = true;
   DOM.crudStoneStockQty.value = "1";
+  DOM.crudStonePriceP2.value = "";
   DOM.crudStonePriceP4.value = "";
   DOM.crudStonePriceP6.value = "";
   DOM.crudStonePriceP10.value = "";
   setStoneCostInputs({});
   
   // Set all size checkboxes checked
-  document.querySelectorAll('.crud-size-chk').forEach(c => c.checked = true);
+  document.querySelectorAll('.crud-size-chk').forEach(c => c.checked = c.value !== '2');
   const categories = await getSharedCategoryCatalog('all');
   syncCategoryAssignmentSelects(categories);
   DOM.crudStoneCategory.value = DOM.crudStoneCategory.value || 'wealth';
@@ -3347,6 +3351,7 @@ async function openEditStoneForm(stoneId) {
   
   DOM.crudStoneNameEn.value = stone.name;
   DOM.crudStoneNameTh.value = stone.nameTh;
+  DOM.crudStonePriceP2.value = stone.p2 !== undefined ? stone.p2 : '';
   DOM.crudStonePriceP4.value = stone.p4 !== undefined ? stone.p4 : stone.price || 0;
   DOM.crudStonePriceP6.value = stone.p6 !== undefined ? stone.p6 : stone.price || 0;
   DOM.crudStonePriceP10.value = stone.p10 !== undefined ? stone.p10 : stone.price || 0;
@@ -3371,7 +3376,7 @@ async function openEditStoneForm(stoneId) {
 
 function setStoneCostInputs(stone) {
   const purchaseCostIndex = createStonePurchaseCostIndex(CRMState.purchaseCostSummaries?.stones);
-  [4, 6, 10].forEach((size) => {
+  [2, 4, 6, 10].forEach((size) => {
     const input = DOM[`crudStoneManualCostP${size}`];
     const manualCost = getStoneManualCost(stone, size);
     const calculatedCost = purchaseCostIndex.get(`${stone?.id || ''}|${size}`);
@@ -3408,9 +3413,11 @@ async function handleSaveStoneType(e) {
   const idVal = DOM.crudStoneId.value || "stone-" + Math.floor(1000 + Math.random() * 9000);
   const nameEn = DOM.crudStoneNameEn.value.trim();
   const nameTh = DOM.crudStoneNameTh.value.trim();
+  const p2 = DOM.crudStonePriceP2.value === '' ? null : Number(DOM.crudStonePriceP2.value);
   const p4 = parseInt(DOM.crudStonePriceP4.value);
   const p6 = parseInt(DOM.crudStonePriceP6.value);
   const p10 = parseInt(DOM.crudStonePriceP10.value);
+  const manualCost2mm = getStoneManualCostInput(2);
   const manualCost4mm = getStoneManualCostInput(4);
   const manualCost6mm = getStoneManualCostInput(6);
   const manualCost10mm = getStoneManualCostInput(10);
@@ -3428,6 +3435,11 @@ async function handleSaveStoneType(e) {
     sizes.push(parseInt(chk.value));
   });
   
+  if (sizes.includes(2) && (!Number.isFinite(p2) || p2 < 0)) {
+    alert("Please enter a valid 2mm Faceted selling price.");
+    return;
+  }
+  
   if (sizes.length === 0) {
     alert("Please select at least one available bead size.");
     return;
@@ -3437,9 +3449,11 @@ async function handleSaveStoneType(e) {
     id: idVal,
     name: nameEn,
     nameTh: nameTh,
+    ...(sizes.includes(2) ? { p2 } : {}),
     p4: p4,
     p6: p6,
     p10: p10,
+    manualCost2mm,
     manualCost4mm,
     manualCost6mm,
     manualCost10mm,

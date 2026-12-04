@@ -11,12 +11,21 @@ const app = await readFile(new URL('../app.js', import.meta.url), 'utf8');
 const crm = await readFile(new URL('../crm.js', import.meta.url), 'utf8');
 const guestState = await readFile(new URL('../guest-design-state.js', import.meta.url), 'utf8');
 const amethyst = { id: 'amethyst', name: 'Amethyst', nameTh: 'Amethyst TH', sizes: [4, 6, 10], p4: 40, p6: 60, p10: 100 };
+const faceted = { id: 'faceted_amethyst', name: 'Faceted Amethyst', nameTh: 'Faceted Amethyst TH', sizes: [2], p2: 10 };
 const priceForSize = (stone, size) => Number(stone?.[`p${size}`] || 0);
 
 test('4mm, 6mm, and 10mm variants resolve their exact catalog prices', () => {
   assert.equal(priceForSize(amethyst, 4), 40);
   assert.equal(priceForSize(amethyst, 6), 60);
   assert.equal(priceForSize(amethyst, 10), 100);
+});
+
+test('2mm faceted variants resolve exact p2 pricing and aggregate independently', () => {
+  assert.equal(priceForSize(faceted, 2), 10);
+  const variants = aggregateStoneVariants([{ stoneId: 'faceted_amethyst', size: 2 }, { stoneId: 'faceted_amethyst', size: 2 }], [faceted], priceForSize);
+  assert.deepEqual(Object.keys(variants), ['faceted_amethyst_2']);
+  assert.deepEqual(createStoneVariantPayload(variants), [{ stoneId: 'faceted_amethyst', size: 2, quantity: 2 }]);
+  assert.equal(variants.faceted_amethyst_2.subtotal, 20);
 });
 
 test('same stone in 4/6/10 aggregates as three physical variants', () => {
@@ -77,9 +86,11 @@ test('server accepts supported sizes, rejects unsupported/mixed variants, and ig
   assert.deepEqual(getAuthoritativeStoneVariant({ size: 4, unitPrice: 1 }, amethyst), { size: 4, unitPrice: 40 });
   assert.deepEqual(getAuthoritativeStoneVariant({ size: 6, unitPrice: 1 }, amethyst), { size: 6, unitPrice: 60 });
   assert.deepEqual(getAuthoritativeStoneVariant({ size: 10, unitPrice: 1 }, amethyst), { size: 10, unitPrice: 100 });
-  assert.throws(() => getAuthoritativeStoneVariant({ size: 'mixed' }, amethyst), /physical size 4, 6, or 10/);
-  assert.throws(() => getAuthoritativeStoneVariant({ size: 8 }, amethyst), /physical size 4, 6, or 10/);
+  assert.deepEqual(getAuthoritativeStoneVariant({ size: 2, unitPrice: 1 }, faceted), { size: 2, unitPrice: 10 });
+  assert.throws(() => getAuthoritativeStoneVariant({ size: 'mixed' }, amethyst), /physical size 2, 4, 6, or 10/);
+  assert.throws(() => getAuthoritativeStoneVariant({ size: 8 }, amethyst), /physical size 2, 4, 6, or 10/);
   assert.throws(() => getAuthoritativeStoneVariant({ size: 4 }, { ...amethyst, sizes: [6] }), /unavailable/);
+  assert.throws(() => getAuthoritativeStoneVariant({ size: 2 }, { ...faceted, p2: null }), /invalid pricing/);
   assert.throws(() => getAuthoritativeStoneVariant({ size: 4 }, { ...amethyst, p4: null }), /invalid pricing/);
 });
 

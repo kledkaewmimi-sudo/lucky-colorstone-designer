@@ -32,7 +32,7 @@ function normalizeWristSize(value) {
 
 function normalizeBeadSize(value) {
   const beadSize = String(value || '').trim();
-  return beadSize === MIXED_BEAD_SIZE_MODE || ['4', '6', '10'].includes(beadSize) ? beadSize : '';
+  return beadSize === MIXED_BEAD_SIZE_MODE || ['2', '4', '6', '10'].includes(beadSize) ? beadSize : '';
 }
 
 function normalizeCanonicalComponent(component, beadSize) {
@@ -52,7 +52,8 @@ function normalizeCanonicalComponent(component, beadSize) {
 
   const fallbackSize = beadSize === MIXED_BEAD_SIZE_MODE ? '' : beadSize;
   const size = String(component.size ?? component.sizeMm ?? fallbackSize).trim();
-  if (!['4', '6', '10'].includes(size)) return null;
+  if (!['2', '4', '6', '10'].includes(size)) return null;
+  if (beadSize === '2' && size !== '2') return null;
   return { type, id, size: Number(size) };
 }
 
@@ -71,6 +72,7 @@ function normalizeCanonicalDesign(input = {}) {
 
   const selectedCharmIds = Array.isArray(input.selectedCharmIds) ? input.selectedCharmIds : [];
   if (selectedCharmIds.length > MAX_CHARM_IDS) return null;
+  if (beadSize === '2' && (selectedCharmIds.length > 0 || components.some((component) => component.type === 'charm' || component.type === 'spacer'))) return null;
   const normalizedCharmIds = selectedCharmIds.map(normalizeId);
   if (normalizedCharmIds.some((id) => !id)) return null;
 
