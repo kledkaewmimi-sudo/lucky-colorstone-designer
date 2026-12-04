@@ -405,9 +405,11 @@ function normalizeStoneRecord(record, index = 0) {
     id,
     name: record.name || record.nameEn || "",
     nameTh: record.nameTh || "",
+    p2: Number(record.p2 ?? 0),
     p4: Number(record.p4 || record.price || 0),
     p6: Number(record.p6 || record.price || 0),
     p10: Number(record.p10 ?? legacyP8 ?? record.price ?? 0),
+    manualCost2mm: normalizeManualCost(record.manualCost2mm),
     manualCost4mm: normalizeManualCost(record.manualCost4mm),
     manualCost6mm: normalizeManualCost(record.manualCost6mm),
     manualCost10mm: normalizeManualCost(record.manualCost10mm),
@@ -1397,6 +1399,7 @@ export let SPACER_RECORDS = [];
 export function getStonePriceForSize(stone, size) {
   if (!stone) return 0;
   const sz = parseInt(size);
+  if (sz === 2) return stone.p2 !== undefined ? stone.p2 : 0;
   if (sz === 4) return stone.p4 !== undefined ? stone.p4 : (stone.price || 0);
   if (sz === 10 || sz === 8) return stone.p10 !== undefined ? stone.p10 : (stone.p8 ?? stone.price ?? 0);
   return stone.p6 !== undefined ? stone.p6 : (stone.price || 0); // default to 6mm
