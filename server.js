@@ -249,7 +249,7 @@ function hasCorruptedThaiCatalogText(record = {}) {
 }
 
 function validateManualStoneCosts(record = {}) {
-  for (const field of ['manualCost4mm', 'manualCost6mm', 'manualCost10mm']) {
+  for (const field of ['manualCost2mm', 'manualCost4mm', 'manualCost6mm', 'manualCost10mm']) {
     const value = record[field];
     if (value === undefined || value === null || value === '') continue;
     if (!Number.isFinite(Number(value)) || Number(value) < 0) throw new Error('Manual stone cost must be a non-negative number.');
@@ -3598,7 +3598,7 @@ function normalizePurchaseEntry(input, catalogs) {
   if (!['stone', 'charm', 'spacer', 'other'].includes(itemType)) throw new Error('Invalid purchase type.');
   if (itemType === 'stone') {
     if (catalogItemId ? !catalogItem : !itemName) throw new Error('Please select or enter a stone.');
-    if (!([4, 6, 10].includes(sizeMm)) || (catalogItem && (!Array.isArray(catalogItem.sizes) || !catalogItem.sizes.map(Number).includes(sizeMm)))) throw new Error('Invalid stone or size.');
+    if (!([2, 4, 6, 10].includes(sizeMm)) || (catalogItem && (!Array.isArray(catalogItem.sizes) || !catalogItem.sizes.map(Number).includes(sizeMm)))) throw new Error('Invalid stone or size.');
   } else if (itemType === 'other') {
     if (catalogItemId || !itemName) throw new Error('Please enter a purchase item.');
   } else if (!catalogItem) {
@@ -4490,7 +4490,7 @@ async function handleApiRequest(req, res, urlObj) {
     (Array.isArray(entries) ? entries : []).forEach((entry) => {
       const catalogItemId = String(entry.catalog_item_id || '').trim();
       const sizeMm = Number(entry.size_mm), quantity = Number(entry.quantity), totalCost = Number(entry.total_cost);
-      if (!catalogItemId || ![4, 6, 10].includes(sizeMm) || !Number.isFinite(quantity) || quantity <= 0 || !Number.isFinite(totalCost)) return;
+      if (!catalogItemId || ![2, 4, 6, 10].includes(sizeMm) || !Number.isFinite(quantity) || quantity <= 0 || !Number.isFinite(totalCost)) return;
       const key = `${catalogItemId}|${sizeMm}`, summary = summaries.get(key) || { catalogItemId, sizeMm, totalQuantity: 0, totalCost: 0 };
       summary.totalQuantity += quantity;
       summary.totalCost += totalCost;
