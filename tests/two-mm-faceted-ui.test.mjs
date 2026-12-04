@@ -54,3 +54,10 @@ test('fixed 2mm mode excludes charms and spacers from the designer categories', 
   assert.match(app, /function getAllowedDesignerCategories\([\s\S]*?DESIGNER_CATEGORY_RULES_BY_BEAD_SIZE\[normalizedSize\]/);
   assert.match(app, /function ensureCurrentDesignMatchesBeadSize\([\s\S]*?removeInvalidDesignerItemsForBeadSize/);
 });
+
+test('designer stone cards never render missing catalog fields as the literal undefined', () => {
+  assert.match(app, /thName\.textContent = String\(nameTh \?\? ''\)\.trim\(\) \|\| 'หินธรรมชาติ'/);
+  assert.match(app, /enName\.textContent = String\(nameEn \?\? ''\)\.trim\(\) \|\| 'Natural Stone'/);
+  assert.match(app, /priceTag\.textContent = String\(priceText \?\? ''\)\.trim\(\) \|\| '฿0'/);
+  assert.doesNotMatch(app, /(?:thName|enName|priceTag)\.textContent = (?:nameTh|nameEn|priceText);/);
+});
