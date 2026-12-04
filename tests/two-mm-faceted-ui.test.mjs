@@ -19,7 +19,7 @@ test('Step 2 places 2mm after 4mm and uses the 4mm wrist preview', () => {
 test('Step 3 hides the redundant 2mm Faceted banner and card badge', () => {
   assert.doesNotMatch(html, /id="catalogModeBanner"/);
   assert.match(app, /badge: String\(State\.beadSize\) === '2' \? null/);
-  assert.match(app, /replace\(\/\\s\*2\\s\*มิล/);
+  assert.match(app, /nameTh: String\(stone\.nameTh/);
   assert.match(app, /'2': Object\.freeze\(\['stones'\]\)/);
 });
 
