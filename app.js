@@ -3,6 +3,7 @@ import { STONES, CATEGORIES, CHARM_CATALOG, CHARM_PLACEHOLDER_IMAGE, refreshCata
 import { BERYL_STONE_ID, getBerylVisualImage } from './beryl-visuals.js';
 import { createBerylCatalogPreview, createBerylCatalogPreviewController, waitForBerylCatalogPreviewReady } from './beryl-catalog-preview.js';
 import { clearGuestDesignSnapshot as clearStoredGuestDesignSnapshot, reconcileGuestDesignSnapshot, restoreGuestDesignSnapshot as readGuestDesignSnapshot, saveGuestDesignSnapshot as writeGuestDesignSnapshot } from './guest-design-state.js';
+import { isComponentCompatibleWithBeadSize } from './component-compatibility.js';
 import { MIXED_BEAD_SIZE_MODE, getMixedPlacementSizeForStone, normalizeBraceletSizeMode, normalizeMixedPlacingSize, normalizeMixedSizeFilter, setMixedPlacingSize as withMixedPlacingSize, stoneMatchesMixedSizeFilter, stoneSupportsSize, transitionBraceletSizeMode } from './mixed-size-state.js';
 import { createBraceletGeometry, getBraceletCompletionEligibility, getComponentPhysicalLengthMm, getNextComponentPlacementEligibility } from './bracelet-geometry.js';
 import { aggregateStoneVariants, createStoneVariantPayload } from './mixed-order-model.js';
@@ -132,6 +133,7 @@ const CUSTOMER_COMPONENT_LABELS = {
 };
 const STOCK_UNAVAILABLE_TOAST = '\u0E2A\u0E34\u0E19\u0E04\u0E49\u0E32\u0E2B\u0E21\u0E14\u0E41\u0E25\u0E49\u0E27';
 const DESIGNER_CATEGORY_RULES_BY_BEAD_SIZE = Object.freeze({
+  '2': Object.freeze(['stones']),
   '4': Object.freeze(['stones', 'charms', 'spacer']),
   '6': Object.freeze(['stones', 'charms', 'spacer']),
   '10': Object.freeze(['stones', 'charms', 'spacer'])
@@ -143,7 +145,7 @@ const DESIGNER_CATEGORY_RULES_BY_BEAD_SIZE = Object.freeze({
 const State = {
   currentStep: 1,
   wristSize: 16.0,          // Default wrist size in cm
-  beadSize: null,           // Explicit customer choice: '4', '6', '10', or mixed
+  beadSize: null,           // Explicit customer choice: '2' faceted, '4', '6', '10', or mixed
   mixedPlacingSize: 6,      // Current catalog filter/placement size in mixed mode
   mixedSizeFilter: '6',     // Mixed-mode catalog filter only; never a physical size when 'all'
   ownerName: '',            // Personalized bracelet owner name
@@ -382,6 +384,7 @@ const DOM = {
   step3PreviewCard: document.getElementById('step3PreviewCard'),
   mixedToggleBtns: document.querySelectorAll('.mixed-toggle-btn'),
   catalogTypeFilter: document.getElementById('catalogTypeFilter'),
+  catalogModeBanner: document.getElementById('catalogModeBanner'),
   catalogTypeTabs: document.querySelectorAll('.catalog-type-tab'),
   catalogFiltersContainer: document.getElementById('catalogFiltersContainer'),
   stoneCatalogGrid: document.getElementById('stoneCatalogGrid'),
@@ -740,6 +743,7 @@ function adaptSpacerRecordForCustomer(record) {
     inStock: record.availability?.inStock !== false && record.inStock !== false && (stockQty === null || stockQty > 0),
     isActive: record.availability?.isActive !== false && record.isActive !== false,
     stockQty,
+    compatibleBeadSizes: record.compatibleBeadSizes ?? record.compatible_sizes_mm ?? record.business?.compatibleBeadSizes ?? null,
     outOfStockDisplayMode: normalizeOutOfStockDisplayMode(record.outOfStockDisplayMode ?? record.out_of_stock_display_mode ?? record.availability?.outOfStockDisplayMode ?? record.availability?.out_of_stock_display_mode)
   };
 }
@@ -760,7 +764,7 @@ function normalizeBeadSizeOption(value) {
 }
 
 function hasExplicitBeadSizeSelection(value = State.beadSize) {
-  return ['4', '6', '10', MIXED_BEAD_SIZE_MODE].includes(String(value ?? ''));
+  return ['2', '4', '6', '10', MIXED_BEAD_SIZE_MODE].includes(String(value ?? ''));
 }
 
 function getCurrentBeadSizeMm() {
@@ -4344,7 +4348,7 @@ function getGuestDesignSnapshotCatalog() {
   return {
     stones: STONES.filter(isCustomerCatalogItemAvailable),
     charms: getVisibleCharmCatalog(),
-    spacers: spacerCatalogCache.filter(isCustomerCatalogItemAvailable),
+    spacers: spacerCatalogCache.filter((spacer) => isCustomerCatalogItemAvailable(spacer) && isComponentCompatibleWithBeadSize(spacer, getCurrentBeadSizeMm())),
     slotPlaceableCharms: legacyCharmCatalogCache.filter((charm) => isSlotPlaceableCharmType(charm?.type))
   };
 }
@@ -6093,6 +6097,14 @@ function buildStoneCard({
   if (image) {
     const img = document.createElement('img');
     img.src = withCatalogImageVersion(image);
+    img.addEventListener('error', () => {
+      if (String(State.beadSize) !== '2') return;
+      img.remove();
+      const placeholder = document.createElement('span');
+      placeholder.className = 'stone-card-media-label stone-card-media-label--pending';
+      placeholder.textContent = '2mm Faceted · รอรูปภาพ';
+      imgCont.appendChild(placeholder);
+    }, { once: true });
     img.alt = imageAlt;
     img.className = imageClassName;
     // Performance: catalog/card thumbnails are never required for the bracelet itself, so they are
@@ -6180,7 +6192,8 @@ function getVisibleCharmCatalog() {
     charm &&
     getCustomerCatalogDisplayState(charm) !== 'hidden' &&
     charm.image &&
-    charm.image !== CHARM_PLACEHOLDER_IMAGE
+    charm.image !== CHARM_PLACEHOLDER_IMAGE &&
+    isComponentCompatibleWithBeadSize(charm, getCurrentBeadSizeMm())
   ));
 }
 
@@ -7590,7 +7603,7 @@ function renderSpacerOptions() {
   const grid = document.createElement('div');
   grid.className = 'stone-catalog-grid';
 
-  const visibleSpacers = applyCatalogLayoutOrder(spacerCatalogCache.filter((spacer) => getCustomerCatalogDisplayState(spacer) !== 'hidden'), 'spacers');
+  const visibleSpacers = applyCatalogLayoutOrder(spacerCatalogCache.filter((spacer) => getCustomerCatalogDisplayState(spacer) !== 'hidden' && isComponentCompatibleWithBeadSize(spacer, getCurrentBeadSizeMm())), 'spacers');
   if (visibleSpacers.length === 0) {
     appendCatalogEmptyState(grid, `${CUSTOMER_COMPONENT_LABELS.spacer} coming soon`);
   }
@@ -8040,6 +8053,12 @@ function syncCatalogSectionFilter() {
       button.classList.toggle('active', active);
       button.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
+  }
+
+  if (DOM.catalogModeBanner) {
+    const isTwoMmFaceted = String(State.beadSize) === '2';
+    DOM.catalogModeBanner.hidden = !isTwoMmFaceted;
+    DOM.catalogModeBanner.textContent = isTwoMmFaceted ? '2mm Faceted · หินเจียระไนเท่านั้น' : '';
   }
 
   if (DOM.charmSectionMount) {
