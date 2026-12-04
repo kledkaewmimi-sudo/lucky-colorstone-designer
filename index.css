@@ -7927,8 +7927,11 @@ body:has(.lumi-shell){height:100%;overflow:hidden;overscroll-behavior:none}
 .stone-card-media-label--pending { display: grid; place-items: center; width: 100%; min-height: 92px; padding: 12px; color: #76568e; background: linear-gradient(135deg,#faf6ff,#f1e9f8); font-size: 11px; text-align: center; }
 
 /* 2mm option follows 4mm in the size picker and uses the same wrist preview. */
-#stepView2 .bead-size-card[data-bead-size="2"] { order: 4; }
-#stepView2 .bead-size-card[data-bead-size="mixed"] { order: 5; }
+#stepView2 .bead-size-card[data-bead-size="mixed"] { order: 1; }
+#stepView2 .bead-size-card[data-bead-size="10"] { order: 2; }
+#stepView2 .bead-size-card[data-bead-size="6"] { order: 3; }
+#stepView2 .bead-size-card[data-bead-size="4"] { order: 4; }
+#stepView2 .bead-size-card[data-bead-size="2"] { order: 5; }
 
 /* Keep 2mm catalog cards visually populated while the remote gemstone asset is unavailable. */
 .stone-card-media-label--pending {
