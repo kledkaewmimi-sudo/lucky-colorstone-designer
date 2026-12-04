@@ -12,8 +12,11 @@ test('Step 2 places 2mm after 4mm and uses the 4mm wrist preview', () => {
   assert.match(html, /<h4>เจียระไน อย่างละเอียด<\/h4>/);
   assert.doesNotMatch(html, /เลือกได้เฉพาะหินเจียระไน 2 มม\./);
   assert.match(html, /data-bead-size="2"[\s\S]*?hand_04\.png/);
-  assert.match(css, /#stepView2 \.bead-size-card\[data-bead-size="2"\] \{ order: 4; \}/);
-  assert.match(css, /#stepView2 \.bead-size-card\[data-bead-size="mixed"\] \{ order: 5; \}/);
+  assert.match(css, /#stepView2 \.bead-size-card\[data-bead-size="mixed"\] \{ order: 1; \}/);
+  assert.match(css, /#stepView2 \.bead-size-card\[data-bead-size="10"\] \{ order: 2; \}/);
+  assert.match(css, /#stepView2 \.bead-size-card\[data-bead-size="6"\] \{ order: 3; \}/);
+  assert.match(css, /#stepView2 \.bead-size-card\[data-bead-size="4"\] \{ order: 4; \}/);
+  assert.match(css, /#stepView2 \.bead-size-card\[data-bead-size="2"\] \{ order: 5; \}/);
 });
 
 test('Step 3 hides the redundant 2mm Faceted banner and card badge', () => {
