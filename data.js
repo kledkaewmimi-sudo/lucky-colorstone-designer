@@ -1407,6 +1407,54 @@ export function getStonePriceForSize(stone, size) {
   return stone.p6 !== undefined ? stone.p6 : (stone.price || 0); // default to 6mm
 }
 
+// Merge the dedicated fixed-2mm faceted catalog from the bundled UAT fixture into
+// the authoritative API catalog. The API may be served from a backend snapshot that
+// predates the faceted records; without this merge it replaces STONES and silently
+// removes every 2mm item from the designer even though the static catalog has them.
+function isTwoMmFacetedRecord(record) {
+  return Array.isArray(record?.sizes) && record.sizes.map(Number).includes(2);
+}
+
+function hasValidStonePrice(value) {
+  return value !== undefined && value !== null && value !== '' && Number.isFinite(Number(value)) && Number(value) >= 0;
+}
+
+export function mergeTwoMmFacetedCatalogRecords(apiRecords = [], bundledRecords = []) {
+  const merged = new Map(
+    (Array.isArray(apiRecords) ? apiRecords : [])
+      .filter((record) => record && record.id)
+      .map((record) => [String(record.id), record])
+  );
+
+  (Array.isArray(bundledRecords) ? bundledRecords : [])
+    .filter((record) => record && record.id && isTwoMmFacetedRecord(record))
+    .forEach((bundled) => {
+      const id = String(bundled.id);
+      const current = merged.get(id);
+      if (!current) {
+        merged.set(id, { ...bundled, sizes: [...new Set(bundled.sizes.map(Number))] });
+        return;
+      }
+
+      const sizes = [...new Set([
+        ...(Array.isArray(current.sizes) ? current.sizes.map(Number) : []),
+        ...bundled.sizes.map(Number)
+      ])];
+      merged.set(id, {
+        ...bundled,
+        ...current,
+        sizes,
+        p2: hasValidStonePrice(current.p2) ? current.p2 : bundled.p2,
+        image: current.image || bundled.image,
+        name: current.name || bundled.name,
+        nameTh: current.nameTh || bundled.nameTh,
+        color: current.color || bundled.color
+      });
+    });
+
+  return [...merged.values()];
+}
+
 // --- Asynchronous API Helpers ---
 
 export async function refreshCatalog() {
@@ -1420,8 +1468,21 @@ export async function refreshCatalog() {
       const normalized = Array.isArray(loaded)
         ? loaded.map((record, index) => normalizeStoneRecord(record, index)).filter(Boolean)
         : [];
+      let bundledTwoMm = [];
+      try {
+        const bundledResponse = await fetch('/data/stones.json', { cache: 'force-cache' });
+        if (bundledResponse.ok) {
+          const bundledPayload = await bundledResponse.json();
+          bundledTwoMm = Array.isArray(bundledPayload)
+            ? bundledPayload.map((record, index) => normalizeStoneRecord(record, index)).filter(isTwoMmFacetedRecord)
+            : [];
+        }
+      } catch (bundleError) {
+        console.warn('Unable to load bundled 2mm faceted records while refreshing API catalog.', bundleError);
+      }
+      const catalogWithTwoMm = mergeTwoMmFacetedCatalogRecords(normalized, bundledTwoMm);
       STONES.length = 0;
-      STONES.push(...normalized);
+      STONES.push(...catalogWithTwoMm);
       return STONES;
     }
   } catch (e) {
