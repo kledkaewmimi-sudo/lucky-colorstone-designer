@@ -6140,12 +6140,12 @@ function buildStoneCard({
 
   const thName = document.createElement('div');
   thName.className = 'stone-name-th';
-  thName.textContent = nameTh;
+  thName.textContent = String(nameTh ?? '').trim() || 'หินธรรมชาติ';
   details.appendChild(thName);
 
   const enName = document.createElement('div');
   enName.className = 'stone-name-en';
-  enName.textContent = nameEn;
+  enName.textContent = String(nameEn ?? '').trim() || 'Natural Stone';
   details.appendChild(enName);
 
   const priceRow = document.createElement('div');
@@ -6153,7 +6153,7 @@ function buildStoneCard({
 
   const priceTag = document.createElement('div');
   priceTag.className = 'stone-price-tag';
-  priceTag.textContent = priceText;
+  priceTag.textContent = String(priceText ?? '').trim() || '฿0';
   priceRow.appendChild(priceTag);
 
   if (onActionClick) {
