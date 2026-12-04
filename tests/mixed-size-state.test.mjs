@@ -3,9 +3,11 @@ import test from 'node:test';
 import { createGuestDesignSnapshot, parseGuestDesignSnapshot } from '../guest-design-state.js';
 import {
   getStoneSupportedSizes,
+  normalizeBraceletSizeMode,
   normalizeMixedPlacingSize,
   setMixedPlacingSize,
   stoneSupportsSize,
+  stoneMatchesMixedSizeFilter,
   transitionBraceletSizeMode,
   validateMixedSequenceForFixedSize
 } from '../mixed-size-state.js';
@@ -35,6 +37,20 @@ for (const size of ['4', '6', '10']) {
     assert.deepEqual(result.state.selectedStones, state.selectedStones);
   });
 }
+
+test('2mm is a fixed faceted size and is excluded from mixed placement filters', () => {
+  const faceted = { id: 'faceted', sizes: [2] };
+  assert.equal(normalizeBraceletSizeMode('2'), '2');
+  assert.deepEqual(getStoneSupportedSizes(faceted), [2]);
+  assert.equal(stoneSupportsSize(faceted, 2), true);
+  assert.equal(stoneSupportsSize(faceted, 4), false);
+  assert.equal(normalizeMixedPlacingSize(2), 6);
+  assert.equal(stoneMatchesMixedSizeFilter(faceted, 'all'), false);
+  const state = { beadSize: '2', mixedPlacingSize: 2, selectedStones: stones([2]) };
+  const result = transitionBraceletSizeMode(state, 'mixed', [faceted]);
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'two_mm_not_supported_in_mixed_mode');
+});
 
 test('mixed placing size changes do not mutate placed stones and invalid values normalize safely', () => {
   const state = { beadSize: 'mixed', mixedPlacingSize: 4, selectedStones: stones([4, 6, 10]) };
@@ -91,6 +107,19 @@ test('catalog size helpers use catalog sizes only', () => {
   assert.deepEqual(getStoneSupportedSizes(catalog[1]), [6]);
   assert.equal(stoneSupportsSize(catalog[1], 6), true);
   assert.equal(stoneSupportsSize(catalog[1], 4), false);
+});
+
+test('guest snapshot restores fixed 2mm faceted designs and rejects incompatible charms', () => {
+  const snapshot = createGuestDesignSnapshot({
+    currentStep: 3, wristSize: 16, beadSize: '2', mixedPlacingSize: 6, selectedCharmIds: [],
+    selectedStones: [{ componentType: 'stone', stoneId: 'faceted', size: 2 }]
+  }, { now: 100 });
+  assert.ok(snapshot);
+  const parsed = parseGuestDesignSnapshot(JSON.stringify(snapshot), { now: 101 });
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.snapshot.design.beadSize, '2');
+  assert.equal(parsed.snapshot.design.components[0].size, 2);
+  assert.equal(createGuestDesignSnapshot({ currentStep: 3, wristSize: 16, beadSize: '2', selectedCharmIds: ['charm-a'], selectedStones: [] }, { now: 100 }), null);
 });
 
 test('guest snapshots persist no derived ResolvedLayout data', () => {
