@@ -7896,3 +7896,31 @@ body:has(.lumi-shell){height:100%;overflow:hidden;overscroll-behavior:none}
   }
 }
 
+
+
+/* 2mm faceted bead selection */
+.bead-size-card-2mm {
+  border-color: rgba(160, 125, 190, 0.28);
+  background: linear-gradient(110deg, #fff 0%, #fbf8ff 100%);
+}
+.bead-size-card-2mm.active {
+  border-color: rgba(120, 74, 157, 0.62);
+  box-shadow: 0 8px 22px rgba(120, 74, 157, 0.14);
+}
+.bead-size-preview-2mm { align-items: center; padding-top: 0; }
+.bead-preview-faceted-2mm {
+  display: block; width: 7px; height: 7px; transform: rotate(45deg);
+  background: linear-gradient(135deg, #fff 0%, #c7a6e6 36%, #8053a6 72%, #eadcf7 100%);
+  border: 1px solid rgba(93, 57, 126, 0.45);
+  box-shadow: 0 1px 3px rgba(54, 30, 74, 0.24);
+}
+.bead-size-faceted-tag { margin-left: 7px; font-size: 10px; letter-spacing: .04em; }
+.bead-size-faceted-note { display: inline-block; margin-top: 5px; color: #76568e; font-size: 11px; font-weight: 600; }
+.bead-size-faceted-panel { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.bead-size-faceted-cluster { display: grid; grid-template-columns: repeat(4, 9px); gap: 3px; transform: rotate(-12deg); }
+.bead-size-faceted-cluster span { width: 9px; height: 9px; border-radius: 2px; background: linear-gradient(135deg, #fff 0%, #d9c4eb 35%, #9872b4 70%, #eee3f7 100%); border: 1px solid rgba(93,57,126,.3); }
+.bead-size-faceted-cluster span:nth-child(2n) { background: linear-gradient(135deg, #fff 0%, #b9d7dc 40%, #5c8994 76%, #e8f4f4 100%); }
+.bead-size-faceted-cluster span:nth-child(3n) { background: linear-gradient(135deg, #fff 0%, #f1d3b5 40%, #bb805b 76%, #fff0df 100%); }
+.bead-size-faceted-caption { color: #85689b; font-size: 8px; font-weight: 700; letter-spacing: .12em; }
+.catalog-mode-banner { margin: 10px 0 12px; padding: 9px 12px; border: 1px solid rgba(133, 104, 155, .22); border-radius: 12px; background: #faf6ff; color: #684b80; font-size: 12px; font-weight: 700; }
+.stone-card-media-label--pending { display: grid; place-items: center; width: 100%; min-height: 92px; padding: 12px; color: #76568e; background: linear-gradient(135deg,#faf6ff,#f1e9f8); font-size: 11px; text-align: center; }
