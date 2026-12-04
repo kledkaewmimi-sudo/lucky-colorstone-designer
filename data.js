@@ -405,7 +405,6 @@ function normalizeStoneRecord(record, index = 0) {
     id,
     name: record.name || record.nameEn || "",
     nameTh: record.nameTh || "",
-    p2: Number(record.p2 ?? 0),
     p4: Number(record.p4 || record.price || 0),
     p6: Number(record.p6 || record.price || 0),
     p10: Number(record.p10 ?? legacyP8 ?? record.price ?? 0),
@@ -1305,6 +1304,7 @@ function normalizeSpacerRecord(record, index = 0) {
       th: record.name?.th || record.nameTh || record.name?.en || record.nameEn || ""
     },
     categoryId: record.categoryId || record.collection || "spacer",
+    compatibleBeadSizes: record.compatibleBeadSizes ?? record.compatible_sizes_mm ?? record.business?.compatibleBeadSizes ?? null,
     type: record.type || "spacer",
     collection: record.collection || "spacer",
     color: record.color || "",
@@ -1377,7 +1377,8 @@ export function adaptNormalizedCharmToLegacy(record) {
     contactInsetLeft: normalized.renderTuning.contactInsetLeft,
     contactInsetRight: normalized.renderTuning.contactInsetRight,
     rotation: normalized.renderTuning.rotation,
-    anchor: normalized.renderTuning.anchor
+    anchor: normalized.renderTuning.anchor,
+    compatibleBeadSizes: normalized.compatibleBeadSizes ?? normalized.business?.compatibleBeadSizes ?? null
   };
 }
 
