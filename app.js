@@ -12203,7 +12203,7 @@ function openStoneInfoModal(stone) {
   configureInfoModal({
     heading: stone.name,
     image: stone.image,
-    titleTh: stone.nameTh,
+    titleTh: String(stone.nameTh || '').replace(/\s*2\s*มิล(?:ลิเมตร)?\s*$/u, ''),
     titleEn: stone.name,
     meaning: formatModalMeaning(stone.meaningTh, stone.meaning, 'No additional stone details available.')
   });
