@@ -32,25 +32,22 @@ import { detectBrowserContext, buildExternalDestination, buildAndroidChromeInten
 // generic SVG color stroke over them creates a visible halo in the bracelet ring.
 const CLEAN_EDGE_STONE_IDS = new Set([BERYL_STONE_ID, 'sunstone', 'green_jade']);
 
-// 2 mm clasp geometry. The supplied clasp-extension asset is cropped to its
-// visible object bounds before being used; the lobster body is the scale
-// reference. A 2 mm bead is the physical unit, with the owner's 4–5 bead
-// estimate resolved to 4.5 bead diameters for the body width.
+// 2 mm clasp geometry. The lobster body is the physical scale reference:
+// 8 mm wide (four 2 mm bead diameters). The bracelet opening spans the full
+// visible terminal-to-terminal asset width so the clasp ends meet the two
+// stone-arc endpoints without overlapping the dotted bead rail.
 const BRACELET_CLASP = Object.freeze({
   imagePath: 'assets/2mm/clasp-extension-transparent.webp',
   sourceWidthPx: 690,
   sourceHeightPx: 1091,
   bodyWidthPx: 350,
-  connectionSpanPx: 570,
+  terminalCenterYpx: 143,
   beadDiameterMm: 2,
   bodyBeadDiameters: 4
 });
 const BRACELET_CLASP_BODY_WIDTH_MM = BRACELET_CLASP.beadDiameterMm * BRACELET_CLASP.bodyBeadDiameters;
-// Use the inner terminal-face span for the bracelet opening, not the full image
-// width. The clasp image remains full-size relative to its 8 mm lobster body;
-// the stone ends overlap the terminal faces slightly to avoid visible gaps.
-const BRACELET_CLASP_GAP_MM = BRACELET_CLASP_BODY_WIDTH_MM * BRACELET_CLASP.connectionSpanPx / BRACELET_CLASP.bodyWidthPx;
 const BRACELET_CLASP_SCALE_MM_PER_SOURCE_PX = BRACELET_CLASP_BODY_WIDTH_MM / BRACELET_CLASP.bodyWidthPx;
+const BRACELET_CLASP_GAP_MM = BRACELET_CLASP.sourceWidthPx * BRACELET_CLASP_SCALE_MM_PER_SOURCE_PX;
 
 // Clear session helper for testing/debugging
 const urlParams = new URLSearchParams(window.location.search);
@@ -9043,21 +9040,24 @@ function projectResolvedLayoutToLinearMap(resolvedLayout, surfaceConfig) {
 }
 
 // Core Loop Rendering (Dynamic SVG circular path)
-function createBraceletClaspAssembly({ centerX, centerY, radiusPx, scaleMmToPx }) {
+function createBraceletClaspAssembly({ centerX, centerY, radiusPx, scaleMmToPx, loopCircumferenceMm }) {
   const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   group.setAttribute('class', 'bracelet-clasp-assembly');
   group.dataset.claspMode = '2mm';
-  group.dataset.claspAnchor = 'bottom-center';
+  group.dataset.claspAnchor = 'stone-arc-endpoints';
   group.setAttribute('aria-hidden', 'true');
   group.setAttribute('pointer-events', 'none');
 
-  const assemblyWidthPx = BRACELET_CLASP.sourceWidthPx * BRACELET_CLASP_SCALE_MM_PER_SOURCE_PX * scaleMmToPx;
-  const assemblyHeightPx = BRACELET_CLASP.sourceHeightPx * BRACELET_CLASP_SCALE_MM_PER_SOURCE_PX * scaleMmToPx;
+  const sourceToSvgScale = BRACELET_CLASP_SCALE_MM_PER_SOURCE_PX * scaleMmToPx;
+  const assemblyWidthPx = BRACELET_CLASP.sourceWidthPx * sourceToSvgScale;
+  const assemblyHeightPx = BRACELET_CLASP.sourceHeightPx * sourceToSvgScale;
   const anchorX = centerX - assemblyWidthPx / 2;
-  // The clasp is outside the loop. Its top edge meets the 6 o'clock outer
-  // circumference, so connector fittings sit against the beads while the
-  // extension chain hangs away from the loop rather than through it.
-  const anchorY = centerY + radiusPx - Math.max(0, scaleMmToPx * 0.35);
+  // The two stone arcs stop at the ends of the full clasp asset width. Align
+  // the centres of both terminal caps with the exact 6 o'clock arc endpoints;
+  // do not place the image over the bottom of a complete circular bead rail.
+  const halfGapAngle = (BRACELET_CLASP_GAP_MM / loopCircumferenceMm) * Math.PI;
+  const terminalY = centerY + radiusPx * Math.cos(halfGapAngle);
+  const anchorY = terminalY - (BRACELET_CLASP.terminalCenterYpx * sourceToSvgScale);
 
   const image = document.createElementNS('http://www.w3.org/2000/svg', 'image');
   image.setAttributeNS('http://www.w3.org/1999/xlink', 'href', withCatalogImageVersion(BRACELET_CLASP.imagePath));
@@ -9392,7 +9392,8 @@ function renderBraceletCanvas(resolvedLayout = createCurrentBraceletResolvedLayo
       centerX: cx,
       centerY: cy,
       radiusPx: rCanvas,
-      scaleMmToPx: summary.scaleMmToPx
+      scaleMmToPx: summary.scaleMmToPx,
+      loopCircumferenceMm: summary.loopCircumferenceMm
     }));
   }
   if (includeDebug) renderSlotDebugTrace(resolvedLayout);
