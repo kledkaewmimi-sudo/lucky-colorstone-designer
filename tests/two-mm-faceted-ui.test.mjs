@@ -58,8 +58,9 @@ test('fixed 2mm mode excludes charms and spacers from the designer categories', 
 test('2mm clasp is rendered only in 2mm mode using the supplied asset scale', () => {
   assert.match(app, /clasp-extension-transparent\.webp/);
   assert.match(app, /const BRACELET_CLASP = Object\.freeze/);
-  assert.match(app, /bodyBeadDiameters: 4\.5/);
-  assert.match(app, /BRACELET_CLASP_GAP_MM = BRACELET_CLASP_BODY_WIDTH_MM \* BRACELET_CLASP\.sourceWidthPx \/ BRACELET_CLASP\.bodyWidthPx/);
+  assert.match(app, /bodyBeadDiameters: 4/);
+  assert.match(app, /connectionSpanPx: 570/);
+  assert.match(app, /BRACELET_CLASP_GAP_MM = BRACELET_CLASP_BODY_WIDTH_MM \* BRACELET_CLASP\.connectionSpanPx \/ BRACELET_CLASP\.bodyWidthPx/);
   assert.match(app, /const has2mmClasp = String\(braceletConfig\.beadSizeMode\) === '2'/);
   assert.match(app, /\+ claspGapMm/);
   assert.match(app, /const claspGapAngle = \(claspGapMm \/ loopCircumferenceMm\) \* 2 \* Math\.PI/);
