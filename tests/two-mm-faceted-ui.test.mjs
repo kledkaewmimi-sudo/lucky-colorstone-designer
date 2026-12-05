@@ -59,6 +59,11 @@ test('2mm clasp is rendered only in 2mm mode using the supplied asset scale', ()
   assert.match(app, /clasp-extension-transparent\.webp/);
   assert.match(app, /const BRACELET_CLASP = Object\.freeze/);
   assert.match(app, /bodyBeadDiameters: 4\.5/);
+  assert.match(app, /BRACELET_CLASP_GAP_MM = BRACELET_CLASP_BODY_WIDTH_MM \* BRACELET_CLASP\.sourceWidthPx \/ BRACELET_CLASP\.bodyWidthPx/);
+  assert.match(app, /const has2mmClasp = String\(braceletConfig\.beadSizeMode\) === '2'/);
+  assert.match(app, /\+ claspGapMm/);
+  assert.match(app, /const claspGapAngle = \(claspGapMm \/ loopCircumferenceMm\) \* 2 \* Math\.PI/);
+  assert.match(app, /has2mmClasp \? Math\.PI \/ 2 \+ claspGapAngle \/ 2 : -Math\.PI \/ 2/);
   assert.match(app, /String\(braceletConfig\.beadSizeMode\) === '2'/);
   assert.match(app, /group\.dataset\.claspAnchor = 'bottom-center'/);
   assert.ok(fs.existsSync(new URL('../assets/2mm/clasp-extension-transparent.webp', import.meta.url)));
