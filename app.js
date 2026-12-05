@@ -45,6 +45,9 @@ const BRACELET_CLASP = Object.freeze({
   bodyBeadDiameters: 4.5
 });
 const BRACELET_CLASP_BODY_WIDTH_MM = BRACELET_CLASP.beadDiameterMm * BRACELET_CLASP.bodyBeadDiameters;
+// The two end fittings occupy the full visible asset width. Reserve this exact
+// physical span at 6 o'clock so the stone arc terminates at both connector rings.
+const BRACELET_CLASP_GAP_MM = BRACELET_CLASP_BODY_WIDTH_MM * BRACELET_CLASP.sourceWidthPx / BRACELET_CLASP.bodyWidthPx;
 const BRACELET_CLASP_SCALE_MM_PER_SOURCE_PX = BRACELET_CLASP_BODY_WIDTH_MM / BRACELET_CLASP.bodyWidthPx;
 
 // Clear session helper for testing/debugging
@@ -8690,7 +8693,12 @@ function createResolvedBraceletLayout(braceletConfig, braceletComponentList, { i
   ];
 
   const totalVirtualDiameter = loopItems.reduce((sum, item) => sum + item.sizeMm, 0);
-  const loopCircumferenceMm = totalVirtualDiameter > 0 ? totalVirtualDiameter : braceletConfig.braceletLengthMm;
+  const has2mmClasp = String(braceletConfig.beadSizeMode) === '2';
+  // In 2mm mode the clasp assembly replaces a real section of the bead loop.
+  // Include its measured connector-to-connector width in the circumference so
+  // beads retain a consistent physical scale and never run behind the clasp.
+  const claspGapMm = has2mmClasp ? BRACELET_CLASP_GAP_MM : 0;
+  const loopCircumferenceMm = (totalVirtualDiameter > 0 ? totalVirtualDiameter : braceletConfig.braceletLengthMm) + claspGapMm;
   const scaleMmToPx = (2 * Math.PI * braceletConfig.svg.radiusPx) / loopCircumferenceMm;
   const isPlaceholderActiveAddTarget = (item) => {
     if (item.kind !== 'placeholder') return false;
@@ -8858,7 +8866,10 @@ function createResolvedBraceletLayout(braceletConfig, braceletComponentList, { i
     };
   }
 
-  let accumulatedAngle = -Math.PI / 2;
+  const claspGapAngle = (claspGapMm / loopCircumferenceMm) * 2 * Math.PI;
+  // Begin just to the right of 6 o'clock and lay the stones around the upper
+  // arc, leaving a matching opening at the bottom for the clasp connectors.
+  let accumulatedAngle = has2mmClasp ? Math.PI / 2 + claspGapAngle / 2 : -Math.PI / 2;
   if (
     loopItems.length > 0 &&
     loopItems[0].kind === 'component' &&
