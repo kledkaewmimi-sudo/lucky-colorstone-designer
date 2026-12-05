@@ -10,6 +10,9 @@ const css = read('../index.css');
 test('Step 2 places 2mm after 4mm and uses the 4mm wrist preview', () => {
   assert.match(html, /data-bead-size="2"[^>]*aria-label="2mm"/);
   assert.match(html, /<h4>เจียระไน อย่างละเอียด<\/h4>/);
+  assert.match(css, /\.bead-preview-faceted-2mm[\s\S]*?border-radius: 50%/);
+  assert.match(css, /\.bead-preview-faceted-2mm::before[\s\S]*?polygon\(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%\)/);
+  assert.doesNotMatch(css, /\.bead-preview-faceted-2mm \{[^}]*transform: rotate\(45deg\)/);
   assert.doesNotMatch(html, /เลือกได้เฉพาะหินเจียระไน 2 มม\./);
   assert.match(html, /data-bead-size="2"[\s\S]*?hand_04\.png/);
   assert.match(css, /#stepView2 \.bead-size-card\[data-bead-size="mixed"\] \{ order: 1; \}/);
@@ -70,6 +73,6 @@ test('2mm clasp is rendered only in 2mm mode using the supplied asset scale', ()
   assert.match(app, /const claspGapAngle = \(claspGapMm \/ loopCircumferenceMm\) \* 2 \* Math\.PI/);
   assert.match(app, /has2mmClasp \? Math\.PI \/ 2 \+ claspGapAngle \/ 2 : -Math\.PI \/ 2/);
   assert.match(app, /String\(braceletConfig\.beadSizeMode\) === '2'/);
-  assert.match(app, /group\.dataset\.claspAnchor = 'bottom-center'/);
+  assert.match(app, /group\.dataset\.claspAnchor = 'stone-arc-endpoints'/);
   assert.ok(fs.existsSync(new URL('../assets/2mm/clasp-extension-transparent.webp', import.meta.url)));
 });
