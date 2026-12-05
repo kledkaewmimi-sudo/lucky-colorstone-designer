@@ -41,7 +41,7 @@ const BRACELET_CLASP = Object.freeze({
   sourceWidthPx: 690,
   sourceHeightPx: 1091,
   bodyWidthPx: 350,
-  terminalCenterYpx: 143,
+  terminalCenterYpx: 143, // source-space centreline shared by both end caps
   beadDiameterMm: 2,
   bodyBeadDiameters: 4
 });
