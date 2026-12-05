@@ -41,13 +41,15 @@ const BRACELET_CLASP = Object.freeze({
   sourceWidthPx: 690,
   sourceHeightPx: 1091,
   bodyWidthPx: 350,
+  connectionSpanPx: 570,
   beadDiameterMm: 2,
-  bodyBeadDiameters: 4.5
+  bodyBeadDiameters: 4
 });
 const BRACELET_CLASP_BODY_WIDTH_MM = BRACELET_CLASP.beadDiameterMm * BRACELET_CLASP.bodyBeadDiameters;
-// The two end fittings occupy the full visible asset width. Reserve this exact
-// physical span at 6 o'clock so the stone arc terminates at both connector rings.
-const BRACELET_CLASP_GAP_MM = BRACELET_CLASP_BODY_WIDTH_MM * BRACELET_CLASP.sourceWidthPx / BRACELET_CLASP.bodyWidthPx;
+// Use the inner terminal-face span for the bracelet opening, not the full image
+// width. The clasp image remains full-size relative to its 8 mm lobster body;
+// the stone ends overlap the terminal faces slightly to avoid visible gaps.
+const BRACELET_CLASP_GAP_MM = BRACELET_CLASP_BODY_WIDTH_MM * BRACELET_CLASP.connectionSpanPx / BRACELET_CLASP.bodyWidthPx;
 const BRACELET_CLASP_SCALE_MM_PER_SOURCE_PX = BRACELET_CLASP_BODY_WIDTH_MM / BRACELET_CLASP.bodyWidthPx;
 
 // Clear session helper for testing/debugging
