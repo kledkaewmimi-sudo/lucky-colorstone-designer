@@ -59,8 +59,12 @@ test('2mm clasp is rendered only in 2mm mode using the supplied asset scale', ()
   assert.match(app, /clasp-extension-transparent\.webp/);
   assert.match(app, /const BRACELET_CLASP = Object\.freeze/);
   assert.match(app, /bodyBeadDiameters: 4/);
-  assert.match(app, /connectionSpanPx: 570/);
-  assert.match(app, /BRACELET_CLASP_GAP_MM = BRACELET_CLASP_BODY_WIDTH_MM \* BRACELET_CLASP\.connectionSpanPx \/ BRACELET_CLASP\.bodyWidthPx/);
+  assert.match(app, /terminalCenterYpx: 143/);
+  assert.match(app, /BRACELET_CLASP_GAP_MM = BRACELET_CLASP\.sourceWidthPx \* BRACELET_CLASP_SCALE_MM_PER_SOURCE_PX/);
+  assert.match(app, /group\.dataset\.claspAnchor = 'stone-arc-endpoints'/);
+  assert.match(app, /const halfGapAngle = \(BRACELET_CLASP_GAP_MM \/ loopCircumferenceMm\) \* Math\.PI/);
+  assert.match(app, /const terminalY = centerY \+ radiusPx \* Math\.cos\(halfGapAngle\)/);
+  assert.match(app, /terminalCenterYpx \* sourceToSvgScale/);
   assert.match(app, /const has2mmClasp = String\(braceletConfig\.beadSizeMode\) === '2'/);
   assert.match(app, /\+ claspGapMm/);
   assert.match(app, /const claspGapAngle = \(claspGapMm \/ loopCircumferenceMm\) \* 2 \* Math\.PI/);
