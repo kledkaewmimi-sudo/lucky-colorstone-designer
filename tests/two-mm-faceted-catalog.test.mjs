@@ -6,11 +6,12 @@ import { getStonePriceForSize, mergeTwoMmFacetedCatalogRecords } from '../data.j
 const stones = JSON.parse(fs.readFileSync(new URL('../data/stones.json', import.meta.url), 'utf8'));
 const faceted = stones.filter((stone) => Array.isArray(stone.sizes) && stone.sizes.map(Number).includes(2));
 
-test('UAT fixture includes all 7 existing 2mm faceted catalog records', () => {
-  assert.equal(faceted.length, 7);
+test('UAT fixture includes all 8 faceted 2mm catalog records', () => {
+  assert.equal(faceted.length, 8);
   assert.ok(faceted.every((stone) => stone.sizes.length === 1 && Number(stone.sizes[0]) === 2));
   assert.ok(faceted.every((stone) => Number(stone.p2) === 10));
   assert.ok(faceted.every((stone) => String(stone.image).startsWith('assets/2mm/')));
+  assert.ok(faceted.some((stone) => stone.id === 'faceted_rhodonite' && stone.image === 'assets/2mm/rhodonite.webp'));
 });
 
 test('2mm catalog pricing uses p2 and never falls through to p6', () => {
@@ -23,7 +24,7 @@ test('API catalog refresh cannot remove the bundled fixed 2mm faceted records', 
   const legacyApiRecords = stones.filter((stone) => !faceted.some((twoMm) => twoMm.id === stone.id));
   const merged = mergeTwoMmFacetedCatalogRecords(legacyApiRecords, stones);
   const mergedFaceted = merged.filter((stone) => Array.isArray(stone.sizes) && stone.sizes.map(Number).includes(2));
-  assert.equal(mergedFaceted.length, 7);
+  assert.equal(mergedFaceted.length, 8);
   assert.ok(faceted.every((stone) => merged.some((candidate) => candidate.id === stone.id)));
 });
 

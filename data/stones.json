@@ -1036,7 +1036,7 @@
     "p6": 0,
     "p10": 0,
     "color": "#D98FA8",
-    "image": "assets/2mm/faceted-bi-color-tourmaline.webp",
+    "image": "assets/2mm/pink-blue-tourmaline.webp",
     "sizes": [
       2
     ],
@@ -1087,7 +1087,7 @@
     "p6": 0,
     "p10": 0,
     "color": "#C96F92",
-    "image": "assets/2mm/faceted-pink-tourmaline.webp",
+    "image": "assets/2mm/tourmaline.webp",
     "sizes": [
       2
     ],
@@ -1138,7 +1138,7 @@
     "p6": 0,
     "p10": 0,
     "color": "#A84F68",
-    "image": "assets/2mm/faceted-pink-black-garnet.webp",
+    "image": "assets/2mm/garnet.webp",
     "sizes": [
       2
     ],
@@ -1189,7 +1189,7 @@
     "p6": 0,
     "p10": 0,
     "color": "#202020",
-    "image": "assets/2mm/faceted-black-obsidian.webp",
+    "image": "assets/2mm/black-obsidian.webp",
     "sizes": [
       2
     ],
@@ -1240,7 +1240,7 @@
     "p6": 0,
     "p10": 0,
     "color": "#5AA7A0",
-    "image": "assets/2mm/faceted-blue-green-agate.webp",
+    "image": "assets/2mm/blue-green-agate.webp",
     "sizes": [
       2
     ],
@@ -1291,7 +1291,7 @@
     "p6": 0,
     "p10": 0,
     "color": "#E5B84B",
-    "image": "assets/2mm/faceted-golden-citrine.webp",
+    "image": "assets/2mm/citrine.webp",
     "sizes": [
       2
     ],
@@ -1342,7 +1342,7 @@
     "p6": 0,
     "p10": 0,
     "color": "#D8D4E8",
-    "image": "assets/2mm/faceted-rainbow-opal.webp",
+    "image": "assets/2mm/opal.webp",
     "sizes": [
       2
     ],
@@ -1356,6 +1356,57 @@
     "stockQty": 1000,
     "stock_qty": 1000,
     "displayOrder": 396,
+    "stockBySize": {
+      "2": {
+        "inStock": true,
+        "quantity": 1000
+      }
+    },
+    "availability": {
+      "inStock": true,
+      "isActive": true,
+      "stockQty": 1000,
+      "stock_qty": 1000,
+      "stockBySize": {
+        "2": {
+          "inStock": true,
+          "quantity": 1000
+        }
+      }
+    },
+    "inventoryMode": "per_size",
+    "stock_by_size": {
+      "2": {
+        "inStock": true,
+        "quantity": 1000
+      }
+    },
+    "outOfStockDisplayMode": "sold_out",
+    "out_of_stock_display_mode": "sold_out"
+  },
+  {
+    "id": "faceted_rhodonite",
+    "name": "Faceted Rhodonite",
+    "nameTh": "โลโดไนท์ 2 มิล",
+    "p2": 10,
+    "p4": 0,
+    "p6": 0,
+    "p10": 0,
+    "color": "#B86B7A",
+    "image": "assets/2mm/rhodonite.webp",
+    "sizes": [
+      2
+    ],
+    "inStock": true,
+    "isActive": true,
+    "meaning": "A faceted 2 mm rhodonite bead.",
+    "meaningTh": "โลโดไนท์เจียระไน ขนาด 2 มิล",
+    "category": "love",
+    "categoryId": "love",
+    "categoryTh": "ความรัก/เมตตา",
+    "stockQty": 1000,
+    "stock_qty": 1000,
+    "displayOrder": 397,
     "stockBySize": {
       "2": {
         "inStock": true,
