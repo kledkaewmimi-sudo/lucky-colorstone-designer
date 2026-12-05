@@ -7910,10 +7910,51 @@ body:has(.lumi-shell){height:100%;overflow:hidden;overscroll-behavior:none}
 }
 .bead-size-preview-2mm { align-items: center; padding-top: 0; }
 .bead-preview-faceted-2mm {
-  display: block; width: 7px; height: 7px; transform: rotate(45deg);
-  background: linear-gradient(135deg, #fff 0%, #c7a6e6 36%, #8053a6 72%, #eadcf7 100%);
-  border: 1px solid rgba(93, 57, 126, 0.45);
-  box-shadow: 0 1px 3px rgba(54, 30, 74, 0.24);
+  position: relative;
+  display: block;
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  overflow: hidden;
+  border-radius: 50%;
+  background:
+    conic-gradient(from -30deg,
+      #fdfaff 0deg 48deg,
+      #d8c1ef 48deg 108deg,
+      #9d79c0 108deg 168deg,
+      #76509c 168deg 228deg,
+      #c7a6e6 228deg 288deg,
+      #f4eafa 288deg 360deg);
+  border: 1px solid rgba(93, 57, 126, 0.42);
+  box-shadow:
+    inset -1px -1px 2px rgba(54, 30, 74, 0.22),
+    inset 1px 1px 2px rgba(255, 255, 255, 0.9),
+    0 1px 3px rgba(54, 30, 74, 0.22);
+}
+.bead-preview-faceted-2mm::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg,
+    rgba(255,255,255,.78) 0deg 58deg,
+    rgba(113,76,151,.28) 58deg 118deg,
+    rgba(255,255,255,.42) 118deg 178deg,
+    rgba(74,45,104,.24) 178deg 238deg,
+    rgba(255,255,255,.56) 238deg 298deg,
+    rgba(125,87,163,.2) 298deg 360deg);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.bead-preview-faceted-2mm::after {
+  content: "";
+  position: absolute;
+  width: 4px;
+  height: 3px;
+  top: 2px;
+  left: 2px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.9);
+  filter: blur(.35px);
 }
 .bead-size-faceted-tag { margin-left: 7px; font-size: 10px; letter-spacing: .04em; }
 .bead-size-faceted-note { display: inline-block; margin-top: 5px; color: #76568e; font-size: 11px; font-weight: 600; }
