@@ -47,7 +47,7 @@ export function getCatalogAvailabilityState(item) {
 }
 
 // Bump this when replacing catalog assets with the same filename so browsers/CDNs fetch the new file.
-export const ASSET_VERSION = "20260804-blue-diamond-ball-normalized";
+export const ASSET_VERSION = "20261206-transparent-clasp-685x258";
 
 function isLocalCatalogAssetUrl(imageUrl = "") {
   const value = String(imageUrl || "").trim();
