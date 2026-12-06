@@ -38,10 +38,10 @@ const CLEAN_EDGE_STONE_IDS = new Set([BERYL_STONE_ID, 'sunstone', 'green_jade'])
 // stone-arc endpoints without overlapping the dotted bead rail.
 const BRACELET_CLASP = Object.freeze({
   imagePath: 'assets/2mm/clasp-extension-transparent.webp',
-  sourceWidthPx: 690,
-  sourceHeightPx: 1091,
+  sourceWidthPx: 680,
+  sourceHeightPx: 254,
   bodyWidthPx: 350,
-  terminalCenterYpx: 143, // source-space centreline shared by both end caps
+  terminalCenterYpx: 127, // source-space centreline shared by both end caps
   beadDiameterMm: 2,
   bodyBeadDiameters: 4
 });
