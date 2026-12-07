@@ -15,6 +15,7 @@ const { HANDOFF_TTL_MS, INITIAL_HANDOFF_TTL_MS, TOKEN_PATTERN: HANDOFF_TOKEN_PAT
 const { UAT_ALLOWED_ORIGIN, isExactUatOriginRequest, isAllowedUatHandoffReadRequest } = require('./uat-origin-policy.js');
 const { getUatLineChannelId, isValidIdTokenShape, verifyUatLineIdToken } = require('./line-id-token-verifier.js');
 const { redactSensitiveUrl } = require('./uat-log-redaction.js');
+const customerDesignRecovery = require('./customer-design-recovery.js');
 const {
   DEFERRED_LOGIN_QA_TTL_MS,
   DEFERRED_LOGIN_QA_TOKEN_PATTERN,
@@ -4129,6 +4130,8 @@ async function handleApiRequest(req, res, urlObj) {
   const bodyObj = req.headers["content-length"] || req.headers["transfer-encoding"]
     ? await parseJsonBody(req)
     : null;
+
+  if (await customerDesignRecovery.handle(req, res, pathname, bodyObj)) return true;
 
   if (pathname === '/api/internal/deferred-login-qa-sessions' && method === 'POST') {
     if (!hasDeferredLoginQaAdminAccess(req)) {
