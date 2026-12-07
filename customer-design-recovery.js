@@ -136,8 +136,36 @@ async function markPurchased(designId, orderId) {
   }
 }
 
+async function updateConsent(req, res, body) {
+  if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed.' });
+  if (String(req.headers.origin || '') !== UAT_ALLOWED_ORIGIN) return send(res, 403, { error: 'UAT origin required.' });
+  if (!body || !isValidIdTokenShape(body.idToken) || typeof body.marketingConsent !== 'boolean') {
+    return send(res, 400, { error: 'Invalid consent request.' });
+  }
+  const verification = await verifyUatLineIdToken(body.idToken, { clientId: getUatLineChannelId() });
+  if (!verification.verified || !verification.sub) return send(res, 401, { error: 'LINE authentication required.' });
+  try {
+    const now = new Date().toISOString();
+    await supabaseFetch('/rest/v1/line_customers?on_conflict=line_user_id', {
+      method: 'POST',
+      body: {
+        line_user_id: String(verification.sub),
+        marketing_consent: body.marketingConsent,
+        marketing_opt_out: !body.marketingConsent,
+        consent_updated_at: now,
+        updated_at: now
+      },
+      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }
+    });
+    return send(res, 200, { success: true, marketingConsent: body.marketingConsent });
+  } catch (error) {
+    console.warn('[customer-design-recovery] consent update failed:', String(error?.message || 'unknown').slice(0, 160));
+    return send(res, 503, { error: 'Unable to update consent right now.' });
+  }
+}
+
 async function handle(req, res, pathname, body) {
-  if (pathname === '/api/customer-designs/save') {
+  if (pathname === '/api/customer-designs/consent') {\n    await updateConsent(req, res, body);\n    return true;\n  }\n  if (pathname === '/api/customer-designs/save') {
     await saveDesign(req, res, body);
     return true;
   }
