@@ -167,6 +167,7 @@ const State = {
   mixedSizeFilter: '6',     // Mixed-mode catalog filter only; never a physical size when 'all'
   ownerName: '',            // Personalized bracelet owner name
   lineUserId: '',           // LIFF profile user identifier
+  savedDesignId: '',        // Persisted recovery design linked to a future paid order
   shippingInfo: {
     recipientName: '',
     phoneNumber: '',
@@ -2312,6 +2313,7 @@ function trackAnalyticsEvent(eventName, properties = {}, options = {}) {
     url: window.location.href,
     orderId: properties.orderId || State.orderDetailSnapshot?.id || '',
     lineUserId: State.lineUserId || '',
+    designId: State.savedDesignId || '',
     userAgent: navigator.userAgent || ''
   }, options);
 }
@@ -10805,6 +10807,7 @@ async function saveCurrentDesignForRecovery() {
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || result.success !== true) throw new Error(result.error || 'Unable to save design');
+    State.savedDesignId = String(result.designId || '');
     setStatus('บันทึกแบบเรียบร้อยแล้ว');
     if (saveButton) saveButton.textContent = 'บันทึกแล้ว';
     consent.disabled = true;
