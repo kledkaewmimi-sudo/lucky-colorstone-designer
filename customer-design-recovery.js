@@ -165,7 +165,11 @@ async function updateConsent(req, res, body) {
 }
 
 async function handle(req, res, pathname, body) {
-  if (pathname === '/api/customer-designs/consent') {\n    await updateConsent(req, res, body);\n    return true;\n  }\n  if (pathname === '/api/customer-designs/save') {
+  if (pathname === '/api/customer-designs/consent') {
+    await updateConsent(req, res, body);
+    return true;
+  }
+  if (pathname === '/api/customer-designs/save') {
     await saveDesign(req, res, body);
     return true;
   }
