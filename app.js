@@ -10379,6 +10379,16 @@ function renderOrderDetailErrorState(message) {
 }
 
 async function renderStep4() {
+  const recoveryConsent = document.getElementById('designRecoveryConsent');
+  const recoverySaveButton = document.getElementById('btnSaveDesignRecovery');
+  if (recoveryConsent && recoverySaveButton && !recoverySaveButton.dataset.bound) {
+    recoveryConsent.addEventListener('change', () => {
+      recoverySaveButton.disabled = !recoveryConsent.checked;
+    });
+    recoverySaveButton.addEventListener('click', saveCurrentDesignForRecovery);
+    recoverySaveButton.dataset.bound = 'true';
+  }
+
   if (!step4AuthorizationInProgress && requiresLineOaFriendshipForOperationalStep4()) {
     const canEnterStep4 = await canEnterOperationalStep4();
     if (!canEnterStep4) {
@@ -10740,6 +10750,72 @@ async function ensureBraceletPreviewImage(timeoutMs = 1800) {
   }
 
   return '';
+}
+
+async function saveCurrentDesignForRecovery() {
+  const consent = document.getElementById('designRecoveryConsent');
+  const saveButton = document.getElementById('btnSaveDesignRecovery');
+  const status = document.getElementById('designRecoverySaveStatus');
+  const setStatus = (message) => { if (status) status.textContent = message; };
+  if (!consent?.checked) {
+    setStatus('กรุณาให้ความยินยอมก่อนบันทึก');
+    return;
+  }
+  if (!isLiffLoggedIn() || !isLineIdentityAvailable()) {
+    setStatus('กรุณาเข้าสู่ระบบ LINE ก่อนบันทึกแบบ');
+    return;
+  }
+  if (saveButton) saveButton.disabled = true;
+  setStatus('กำลังบันทึกแบบกำไล...');
+  try {
+    const idToken = typeof liff.getIDToken === 'function' ? await withTimeout(liff.getIDToken(), 5000, 'LINE ID token') : '';
+    if (!idToken) throw new Error('LINE authentication unavailable');
+    const previewDataUrl = await ensureBraceletPreviewImage(4000);
+    if (!previewDataUrl || !previewDataUrl.startsWith('data:image/')) throw new Error('Bracelet preview unavailable');
+    const pricing = getEffectiveCheckoutSummary(buildCheckoutSummary());
+    const designConfig = {
+      version: 1,
+      wristSizeCm: Number(State.wristSize),
+      beadSizeMode: String(State.beadSize || ''),
+      selectedStones: (pricing.selectedStoneItems || []).map((item) => ({
+        stoneId: String(item.stoneId || ''),
+        sizeMm: Number(item.size),
+        uniqueId: item.uniqueId ?? null
+      })),
+      braceletSequence: Array.isArray(pricing.braceletSequence) ? pricing.braceletSequence : [],
+      selectedCharms: normalizeSelectedCharmIds(State.selectedCharmIds),
+      selectedSpacers: (pricing.spacerData?.spacers || []).map((item) => ({
+        spacerId: String(item.spacerId || item.id || ''),
+        effectiveLengthMm: Number(item.effectiveLengthMm || 0)
+      })),
+      configurationCode: buildDesignConfigurationCode()
+    };
+    const profile = typeof liff.getProfile === 'function' ? await liff.getProfile().catch(() => null) : null;
+    const response = await fetch('/api/customer-designs/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        idToken,
+        displayName: typeof profile?.displayName === 'string' ? profile.displayName : '',
+        marketingConsent: true,
+        designConfig,
+        previewDataUrl,
+        estimatedPrice: Number(pricing.finalPrice)
+      })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result.success !== true) throw new Error(result.error || 'Unable to save design');
+    setStatus('บันทึกแบบเรียบร้อยแล้ว');
+    if (saveButton) saveButton.textContent = 'บันทึกแล้ว';
+    consent.disabled = true;
+  } catch (error) {
+    setStatus(error?.message === 'LINE authentication unavailable'
+      ? 'ยืนยันตัวตน LINE ไม่สำเร็จ กรุณาลองใหม่'
+      : error?.message === 'Bracelet preview unavailable'
+        ? 'ภาพตัวอย่างยังไม่พร้อม กรุณารอสักครู่แล้วลองใหม่'
+        : 'บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง');
+    if (saveButton) saveButton.disabled = !consent.checked;
+  }
 }
 
 function buildCurrentOrderPayload(overrides = {}) {
