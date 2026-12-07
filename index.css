@@ -2848,7 +2848,8 @@ button.stone-card {
   /* Crop out checkerboard transparency patterns */
 }
 
-.beryl-catalog-image {
+.beryl-catalog-image,
+.tourmaline-catalog-image {
   position: absolute;
   inset: 6%;
   width: 88%;

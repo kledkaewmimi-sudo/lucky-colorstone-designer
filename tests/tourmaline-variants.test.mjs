@@ -5,6 +5,7 @@ import test from 'node:test';
 
 const source = await readFile(new URL('../tourmaline-visuals.js', import.meta.url), 'utf8');
 const appSource = await readFile(new URL('../app.js', import.meta.url), 'utf8');
+const cssSource = await readFile(new URL('../index.css', import.meta.url), 'utf8');
 const previewModule = await readFile(new URL('../tourmaline-catalog-preview.js', import.meta.url), 'utf8');
 const stones = JSON.parse(fs.readFileSync(new URL('../data/stones.json', import.meta.url), 'utf8'));
 
@@ -153,6 +154,7 @@ test('Tourmaline scheduler cycles Pink, Green, Black with the Beryl timing contr
 });
 
 test('Tourmaline catalog preview uses three permanent layers and starts on Pink', async () => {
+  assert.match(cssSource, /\.beryl-catalog-image,\s*\.tourmaline-catalog-image\s*\{[\s\S]*?position: absolute;[\s\S]*?opacity: 0/);
   const { card, container } = createFakeTourmalineCard();
   const preview = createTourmalineCatalogPreview(card);
   const timers = new FakeTimers();
