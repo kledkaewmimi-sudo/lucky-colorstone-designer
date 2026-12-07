@@ -16,7 +16,7 @@ const {
 const {
   createBerylCatalogPreview,
   createBerylCatalogPreviewController
-} = await import(`data:text/javascript,${encodeURIComponent(`${source}\n${catalogPreviewModule.replace(/import[\s\S]*?from '\.\/beryl-visuals\.js';\n/, '')}`)}`);
+} = await import(`data:text/javascript,${encodeURIComponent(`${source}\n${catalogPreviewModule.replace(/\r\n/g, '\n').replace(/import[\s\S]*?from '\.\/beryl-visuals\.js';\n/, '')}`)}`);
 
 class FakeTimers {
   constructor() {

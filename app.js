@@ -2,6 +2,8 @@ import { getStep3OnboardingController } from './lumi/onboarding/step3-onboarding
 import { STONES, CATEGORIES, CHARM_CATALOG, CHARM_PLACEHOLDER_IMAGE, refreshCatalog, refreshCharmCatalog, refreshSpacerCatalog, refreshCatalogLayoutOrder, getLegacyCharmCatalog, getSharedSpacerCatalog, seedCatalogFromBundledFiles, CHARM_RECORDS, adaptNormalizedCharmCatalogToLegacy, getSharedSettings, addSharedOrder, getSharedOrders, getStonePriceForSize, applyCatalogLayoutOrder, withCatalogImageVersion, getComponentTypeLabel, getCatalogAvailabilityState, normalizeOutOfStockDisplayMode } from './data.js';
 import { BERYL_STONE_ID, getBerylVisualImage } from './beryl-visuals.js';
 import { createBerylCatalogPreview, createBerylCatalogPreviewController, waitForBerylCatalogPreviewReady } from './beryl-catalog-preview.js';
+import { TOURMALINE_STONE_ID, getTourmalineVisualImage } from './tourmaline-visuals.js';
+import { createTourmalineCatalogPreview, createTourmalineCatalogPreviewController, waitForTourmalineCatalogPreviewReady } from './tourmaline-catalog-preview.js';
 import { clearGuestDesignSnapshot as clearStoredGuestDesignSnapshot, reconcileGuestDesignSnapshot, restoreGuestDesignSnapshot as readGuestDesignSnapshot, saveGuestDesignSnapshot as writeGuestDesignSnapshot } from './guest-design-state.js';
 import { isComponentCompatibleWithBeadSize } from './component-compatibility.js';
 import { MIXED_BEAD_SIZE_MODE, getMixedPlacementSizeForStone, normalizeBraceletSizeMode, normalizeMixedPlacingSize, normalizeMixedSizeFilter, setMixedPlacingSize as withMixedPlacingSize, stoneMatchesMixedSizeFilter, stoneSupportsSize, transitionBraceletSizeMode } from './mixed-size-state.js';
@@ -476,6 +478,7 @@ const SHIPPING_FIELD_CONFIG = Object.freeze([
 let braceletShowcaseRenderKey = '';
 let braceletShowcaseGenerationInFlight = false;
 let berylCatalogPreviewController = null;
+let tourmalineCatalogPreviewController = null;
 const CHARM_BOUNDS_ANALYSIS_MAX_PX = 224;
 const CHARM_BOUNDS_ALPHA_THRESHOLD = 8;
 const charmVisibleBoundsCache = new Map();
@@ -5214,6 +5217,7 @@ async function renderStepViews() {
   }
   if (State.currentStep !== 3) {
     stopBerylCatalogRotation();
+    stopTourmalineCatalogRotation();
   }
   if (State.currentStep >= 3) {
     // Performance: the Step 3 paint must never wait on the catalog backend (it can cold-start for
@@ -6224,6 +6228,17 @@ function startBerylCatalogRotation(preview) {
   if (!preview?.root?.isConnected || State.currentStep !== 3) return;
   stopBerylCatalogRotation();
   berylCatalogPreviewController = createBerylCatalogPreviewController(preview);
+}
+
+function stopTourmalineCatalogRotation() {
+  tourmalineCatalogPreviewController?.stop();
+  tourmalineCatalogPreviewController = null;
+}
+
+function startTourmalineCatalogRotation(preview) {
+  if (!preview?.root?.isConnected || State.currentStep !== 3) return;
+  stopTourmalineCatalogRotation();
+  tourmalineCatalogPreviewController = createTourmalineCatalogPreviewController(preview);
 }
 
 function getCharmCatalogThumbnailTargetRatio(charms = []) {
@@ -8143,6 +8158,7 @@ function renderCatalogGrid() {
   // replacing that DOM so an in-flight fade cannot leave a stale "running"
   // scheduler with no pending next dwell.
   stopBerylCatalogRotation();
+  stopTourmalineCatalogRotation();
   if (!canUseCategoryForBeadSize('stones')) return;
   DOM.stoneCatalogGrid.innerHTML = '';
   const selectedStoneCounts = getSelectedStoneCountsById();
@@ -8159,6 +8175,7 @@ function renderCatalogGrid() {
     : visibleStones.filter((s) => stoneMatchesGoalCategory(s, State.activeCategory));
     
   let berylCatalogPreview = null;
+  let tourmalineCatalogPreview = null;
   filtered.forEach(stone => {
     const displayState = getCustomerCatalogDisplayState(stone);
     const soldOut = displayState === 'sold_out';
@@ -8171,7 +8188,9 @@ function renderCatalogGrid() {
       dataAttributeValue: stone.id,
       image: stone.id === BERYL_STONE_ID
         ? getBerylVisualImage(0)
-        : withCatalogImageVersion(stone.image, stone),
+        : stone.id === TOURMALINE_STONE_ID
+          ? getTourmalineVisualImage(0)
+          : withCatalogImageVersion(stone.image, stone),
       imageAlt: stone.name,
       nameTh: String(stone.nameTh || '').replace(/\s*2\s*มิล(?:ลิเมตร)?\s*$/u, ''),
       nameEn: stone.name,
@@ -8191,6 +8210,9 @@ function renderCatalogGrid() {
     if (stone.id === BERYL_STONE_ID && !soldOut) {
       berylCatalogPreview = createBerylCatalogPreview(card);
     }
+    if (stone.id === TOURMALINE_STONE_ID && !soldOut) {
+      tourmalineCatalogPreview = createTourmalineCatalogPreview(card);
+    }
   });
   if (berylCatalogPreview) {
     waitForBerylCatalogPreviewReady(berylCatalogPreview).then((isReady) => {
@@ -8198,6 +8220,15 @@ function renderCatalogGrid() {
         startBerylCatalogRotation(berylCatalogPreview);
       } else {
         berylCatalogPreview.root?.setAttribute('data-beryl-animation-error', 'preload');
+      }
+    });
+  }
+  if (tourmalineCatalogPreview) {
+    waitForTourmalineCatalogPreviewReady(tourmalineCatalogPreview).then((isReady) => {
+      if (isReady && tourmalineCatalogPreview.root.isConnected) {
+        startTourmalineCatalogRotation(tourmalineCatalogPreview);
+      } else {
+        tourmalineCatalogPreview.root?.setAttribute('data-tourmaline-animation-error', 'preload');
       }
     });
   }
@@ -8517,6 +8548,7 @@ function createBraceletConfig(source = State) {
 
 function createBraceletComponentList(source = State) {
   let berylOccurrenceIndex = 0;
+  let tourmalineOccurrenceIndex = 0;
   const loopComponents = source.selectedStones
     .map((item, index) => {
       if (isEmptyLoopSlot(item)) {
@@ -8592,7 +8624,9 @@ function createBraceletComponentList(source = State) {
 
       const visualImage = item.stoneId === BERYL_STONE_ID
         ? getBerylVisualImage(berylOccurrenceIndex++)
-        : '';
+        : item.stoneId === TOURMALINE_STONE_ID
+          ? getTourmalineVisualImage(tourmalineOccurrenceIndex++)
+          : '';
       return {
         id: item.uniqueId,
         type: 'stone',
