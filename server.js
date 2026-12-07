@@ -3776,6 +3776,7 @@ async function applyStripeCheckoutPaymentEvent(session, eventId) {
   });
   const paidOrder = await persistPaidOrderCostSnapshot(paidOrderWithStock);
   await saveOrderForApi(paidOrder);
+  if (paidOrder.designId) await customerDesignRecovery.markPurchased(paidOrder.designId, getOrderId(paidOrder));
   await linkAnalyticsOrderConversion(paidOrder);
   sendMetaPurchaseEvent(paidOrder, session).catch((error) => {
     console.warn(`[meta-capi] Purchase delivery failed for order=${orderReference}:`, error?.message || error);
