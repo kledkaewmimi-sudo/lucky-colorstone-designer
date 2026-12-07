@@ -89,7 +89,7 @@ test('Tourmaline uses one catalog ID with three distinct variant images', () => 
   const record = stones.find((stone) => stone.id === TOURMALINE_STONE_ID);
   assert.ok(record);
   assert.equal(record.id, 'faceted_pink_tourmaline');
-  assert.equal(record.name, 'Faceted Pink Tourmaline');
+  assert.equal(record.name, 'Faceted Tourmaline');
   assert.equal(record.image, 'assets/2mm/tourmaline-pink.webp');
   assert.deepEqual(record.sizes, [2]);
   assert.equal(Number(record.p2), 10);
