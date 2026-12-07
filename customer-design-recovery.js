@@ -119,6 +119,23 @@ async function saveDesign(req, res, body) {
   }
 }
 
+async function markPurchased(designId, orderId) {
+  const normalizedDesignId = String(designId || '').trim();
+  const normalizedOrderId = String(orderId || '').trim();
+  if (!/^[0-9a-f-]{36}$/i.test(normalizedDesignId) || !normalizedOrderId || normalizedOrderId.length > 128) return false;
+  try {
+    const rows = await supabaseFetch('/rest/v1/customer_designs?design_id=eq.' + encodeURIComponent(normalizedDesignId) + '&purchase_status=eq.not_purchased', {
+      method: 'PATCH',
+      body: { order_id: normalizedOrderId, purchase_status: 'purchased' },
+      headers: { Prefer: 'return=representation' }
+    });
+    return Array.isArray(rows) && rows.length > 0;
+  } catch (error) {
+    console.warn('[customer-design-recovery] purchase link failed:', String(error?.message || 'unknown').slice(0, 160));
+    return false;
+  }
+}
+
 async function handle(req, res, pathname, body) {
   if (pathname === '/api/customer-designs/save') {
     await saveDesign(req, res, body);
@@ -127,4 +144,4 @@ async function handle(req, res, pathname, body) {
   return false;
 }
 
-module.exports = { handle };
+module.exports = { handle, markPurchased };
