@@ -1,0 +1,20 @@
+/* Luxury Crystal Effects — additive overlays only. Existing backgrounds and artwork are untouched. */
+#luckyLuxuryCrystalLayer{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden;contain:strict;opacity:0;transition:opacity .6s ease}
+body.lcfx-aurora #luckyLuxuryCrystalLayer{opacity:1}
+#luckyLuxuryCrystalLayer::before,#luckyLuxuryCrystalLayer::after{content:"";position:absolute;inset:-22%;pointer-events:none;will-change:transform,opacity}
+#luckyLuxuryCrystalLayer::before{background:radial-gradient(ellipse at 18% 22%,rgba(255,255,255,.22),transparent 38%),radial-gradient(ellipse at 82% 70%,rgba(230,220,255,.16),transparent 42%);filter:blur(28px);animation:lcfx-aurora 18s ease-in-out infinite alternate}
+#luckyLuxuryCrystalLayer::after{background:linear-gradient(112deg,transparent 35%,rgba(255,255,255,.12) 48%,rgba(255,255,255,.025) 54%,transparent 66%);transform:translateX(-45%);animation:lcfx-sweep 14s ease-in-out infinite}
+body.lcfx-lucky-aura [class*="lucky"]:not(.lucky-colorstone-logo),body.lcfx-lucky-aura [id*="luckyMascot"]{filter:drop-shadow(0 0 10px rgba(255,255,255,.46)) drop-shadow(0 0 20px rgba(235,225,255,.22))}
+body.lcfx-selected-glow .stone-card.selected,body.lcfx-selected-glow .stone-card.active,body.lcfx-selected-glow .stone-card.is-selected,body.lcfx-selected-glow [data-stone-id].selected,body.lcfx-selected-glow .charm-card.selected{box-shadow:0 0 0 1px rgba(255,255,255,.9),0 0 18px rgba(255,255,255,.62),0 0 28px rgba(196,177,235,.28)!important}
+body.lcfx-sparkle .stone-card.selected::after,body.lcfx-sparkle .stone-card.active::after,body.lcfx-sparkle .charm-card.selected::after{content:"✧";position:absolute;top:8px;right:10px;color:#fff;text-shadow:0 0 8px #fff,0 0 16px rgba(210,195,255,.9);animation:lcfx-twinkle 2.8s ease-in-out infinite;pointer-events:none}
+.lcfx-ripple{position:absolute;border-radius:50%;pointer-events:none;width:12px;height:12px;background:rgba(255,255,255,.72);box-shadow:0 0 14px rgba(255,255,255,.9);transform:translate(-50%,-50%) scale(0);animation:lcfx-ripple .62s ease-out forwards;z-index:3}
+body.lcfx-button-shine button:not(:disabled),body.lcfx-button-shine .btn{transition:box-shadow .35s ease,filter .35s ease}
+body.lcfx-button-shine button:active:not(:disabled),body.lcfx-button-shine .btn:active{box-shadow:0 0 0 2px rgba(255,255,255,.65),0 0 18px rgba(255,255,255,.5)}
+body.lcfx-step-motion .step-content,body.lcfx-step-motion .step-view{animation:lcfx-enter .42s ease both}
+@keyframes lcfx-aurora{from{transform:translate3d(-2%,0,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.06)}}
+@keyframes lcfx-sweep{0%,65%{transform:translateX(-55%);opacity:0}75%{opacity:1}100%{transform:translateX(55%);opacity:0}}
+@keyframes lcfx-twinkle{0%,100%{opacity:.35;transform:scale(.8) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(18deg)}}
+@keyframes lcfx-ripple{to{transform:translate(-50%,-50%) scale(12);opacity:0}}
+@keyframes lcfx-enter{from{opacity:.72;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#luckyLuxuryCrystalLayer::before,#luckyLuxuryCrystalLayer::after,.lcfx-ripple,body.lcfx-sparkle .stone-card.selected::after{animation:none!important}#luckyLuxuryCrystalLayer{display:none!important}body.lcfx-step-motion .step-content,body.lcfx-step-motion .step-view{animation:none!important}}
+@media(max-width:600px){#luckyLuxuryCrystalLayer::before{filter:blur(20px)}}
