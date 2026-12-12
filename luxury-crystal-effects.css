@@ -18,7 +18,7 @@ body.lcfx-step-motion .step-view.lcfx-step-enter{animation:lcfx-enter .28s ease 
 @keyframes lcfx-twinkle{0%,100%{opacity:.2;transform:scale(.78) rotate(0)}50%{opacity:.9;transform:scale(1.08) rotate(14deg)}}
 @keyframes lcfx-ripple{to{transform:translate(-50%,-50%) scale(10);opacity:0}}
 @keyframes lcfx-enter{from{opacity:.84;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
-body.lcfx-motion-paused #luckyLuxuryCrystalLayer::before,body.lcfx-motion-paused #luckyLuxuryCrystalLayer::after,body.lcfx-motion-paused .lcfx-card-sparkle{animation-play-state:paused!important}
+body.lcfx-motion-paused #luckyLuxuryCrystalLayer::before,body.lcfx-motion-paused #luckyLuxuryCrystalLayer::after,body.lcfx-motion-paused .lcfx-card-sparkle,body.lcfx-motion-paused .lcfx-button-glint::before{animation-play-state:paused!important}
 @media(hover:hover) and (pointer:fine){body.lcfx-button-shine button:hover:not(:disabled),body.lcfx-button-shine .btn:hover{box-shadow:0 0 0 1px rgba(255,255,255,.5),0 0 15px rgba(255,255,255,.32)}}
 @media(prefers-reduced-motion:reduce){#luckyLuxuryCrystalLayer{display:none!important}.lcfx-ripple{display:none!important}body.lcfx-step-motion .step-view.lcfx-step-enter{animation:none!important}body.lcfx-sparkle .lcfx-card-sparkle{animation:none!important;opacity:.45}}
 @media(max-width:600px){#luckyLuxuryCrystalLayer::before{filter:blur(18px)}body.lcfx-aurora #luckyLuxuryCrystalLayer{opacity:.82}.lcfx-ripple{width:10px;height:10px}}
