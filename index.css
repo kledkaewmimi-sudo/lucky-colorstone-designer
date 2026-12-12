@@ -7910,10 +7910,48 @@ body:has(.lumi-shell){height:100%;overflow:hidden;overscroll-behavior:none}
 }
 .bead-size-preview-2mm { align-items: center; padding-top: 0; }
 .bead-preview-faceted-2mm {
-  display: block; width: 7px; height: 7px; transform: rotate(45deg);
-  background: linear-gradient(135deg, #fff 0%, #c7a6e6 36%, #8053a6 72%, #eadcf7 100%);
-  border: 1px solid rgba(93, 57, 126, 0.45);
-  box-shadow: 0 1px 3px rgba(54, 30, 74, 0.24);
+  position: relative;
+  display: block;
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  border-radius: 50%;
+  background:
+    conic-gradient(from 18deg, #fdfaff 0deg, #d8c4ef 42deg, #8b68b2 82deg, #f7efff 128deg, #b99bd8 178deg, #76519c 226deg, #e8d9f7 278deg, #fff 330deg, #fdfaff 360deg);
+  border: 1px solid rgba(93, 57, 126, 0.42);
+  box-shadow: inset -1px -1px 2px rgba(54, 30, 74, 0.22), 0 1px 3px rgba(54, 30, 74, 0.2);
+}
+.bead-preview-faceted-2mm::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: conic-gradient(from 40deg, rgba(255,255,255,.72), transparent 28%, rgba(255,255,255,.38) 55%, transparent 76%, rgba(255,255,255,.62));
+  clip-path: polygon(50% 0, 100% 38%, 78% 100%, 20% 100%, 0 38%);
+  opacity: .85;
+}
+.bead-size-hand-panel-2mm { position: relative; }
+.bead-size-new-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 31px;
+  height: 19px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #eee8ff;
+  color: #644aa8;
+  border: 1px solid rgba(100, 74, 168, .16);
+  box-shadow: 0 2px 7px rgba(74, 48, 112, .16);
+  font-family: "Noto Sans Thai", "Leelawadee UI", system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
 }
 .bead-size-faceted-tag { margin-left: 7px; font-size: 10px; letter-spacing: .04em; }
 .bead-size-faceted-note { display: inline-block; margin-top: 5px; color: #76568e; font-size: 11px; font-weight: 600; }
