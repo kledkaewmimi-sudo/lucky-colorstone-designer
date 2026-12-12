@@ -12,7 +12,7 @@ body.lcfx-sparkle .lcfx-card-sparkle.lcfx-in-view{animation:lcfx-twinkle 3.4s ea
 .lcfx-ripple{position:fixed;z-index:9999;pointer-events:none;width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.68);box-shadow:0 0 12px rgba(255,255,255,.8);transform:translate(-50%,-50%) scale(0);animation:lcfx-ripple .58s ease-out forwards}
 body.lcfx-button-shine button:not(:disabled),body.lcfx-button-shine .btn{transition:box-shadow .25s ease,filter .25s ease}
 body.lcfx-button-shine button:active:not(:disabled),body.lcfx-button-shine .btn:active{box-shadow:0 0 0 1px rgba(255,255,255,.55),0 0 13px rgba(255,255,255,.42);filter:brightness(1.035)}
-body.lcfx-step-motion .step-view{animation:lcfx-enter .28s ease both}
+body.lcfx-step-motion .step-view.lcfx-step-enter{animation:lcfx-enter .28s ease both}
 @keyframes lcfx-aurora{from{transform:translate3d(-1.5%,0,0) scale(1)}to{transform:translate3d(1.5%,1.5%,0) scale(1.04)}}
 @keyframes lcfx-sweep{0%,70%{transform:translateX(-55%);opacity:0}80%{opacity:.8}100%{transform:translateX(55%);opacity:0}}
 @keyframes lcfx-twinkle{0%,100%{opacity:.2;transform:scale(.78) rotate(0)}50%{opacity:.9;transform:scale(1.08) rotate(14deg)}}
@@ -20,5 +20,5 @@ body.lcfx-step-motion .step-view{animation:lcfx-enter .28s ease both}
 @keyframes lcfx-enter{from{opacity:.84;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
 body.lcfx-motion-paused #luckyLuxuryCrystalLayer::before,body.lcfx-motion-paused #luckyLuxuryCrystalLayer::after,body.lcfx-motion-paused .lcfx-card-sparkle{animation-play-state:paused!important}
 @media(hover:hover) and (pointer:fine){body.lcfx-button-shine button:hover:not(:disabled),body.lcfx-button-shine .btn:hover{box-shadow:0 0 0 1px rgba(255,255,255,.5),0 0 15px rgba(255,255,255,.32)}}
-@media(prefers-reduced-motion:reduce){#luckyLuxuryCrystalLayer{display:none!important}.lcfx-ripple{display:none!important}body.lcfx-step-motion .step-view{animation:none!important}body.lcfx-sparkle .lcfx-card-sparkle{animation:none!important;opacity:.45}}
+@media(prefers-reduced-motion:reduce){#luckyLuxuryCrystalLayer{display:none!important}.lcfx-ripple{display:none!important}body.lcfx-step-motion .step-view.lcfx-step-enter{animation:none!important}body.lcfx-sparkle .lcfx-card-sparkle{animation:none!important;opacity:.45}}
 @media(max-width:600px){#luckyLuxuryCrystalLayer::before{filter:blur(18px)}body.lcfx-aurora #luckyLuxuryCrystalLayer{opacity:.82}.lcfx-ripple{width:10px;height:10px}}
