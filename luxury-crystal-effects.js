@@ -1,6 +1,6 @@
 /* UAT Luxury Crystal runtime — isolated, mobile-first effects. */
-const SETTINGS_VERSION=9;
-const DEFAULTS={version:SETTINGS_VERSION,enabled:true,aurora:true,luckyAura:true,sparkle:true,selectedGlow:true,touchRipple:true,buttonShine:true,step3Magic:true,selectionPulse:true};
+const SETTINGS_VERSION=10;
+const DEFAULTS={version:SETTINGS_VERSION,enabled:true,aurora:true,luckyAura:true,sparkle:true,selectedGlow:true,touchRipple:false,buttonShine:true,step3Magic:true,selectionPulse:true};
 const CLASS_MAP={aurora:"lcfx-aurora",luckyAura:"lcfx-lucky-aura",sparkle:"lcfx-sparkle",selectedGlow:"lcfx-selected-glow",buttonShine:"lcfx-button-shine",step3Magic:"lcfx-step3-magic",selectionPulse:"lcfx-selection-pulse"};
 const REDUCED=window.matchMedia("(prefers-reduced-motion: reduce)");
 const CARD_SELECTOR=".stone-card,[data-stone-id],[data-charm-id],[data-spacer-id]";
@@ -14,11 +14,11 @@ function syncClasses(){
 function ensureStep3MagicLayer(){
  if(!config.enabled||!config.step3Magic||document.getElementById("luckyStep3MagicLayer"))return;
  const layer=document.createElement("div");layer.id="luckyStep3MagicLayer";layer.setAttribute("aria-hidden","true");
- for(let i=0;i<12;i++){
-  const particle=document.createElement("span");particle.className="lcfx-falling-glint";particle.textContent=i%3===0?"✧":"·";
-  particle.style.setProperty("--x",((i*37)%96+2)+"%");particle.style.setProperty("--delay",(-((i*1.73)%13))+"s");
-  particle.style.setProperty("--duration",(10+(i%5)*2)+"s");particle.style.setProperty("--drift",(((i%2)?1:-1)*(12+(i%4)*7))+"px");
-  particle.style.setProperty("--size",(10+(i%3)*4)+"px");layer.appendChild(particle);
+ for(let i=0;i<48;i++){
+  const particle=document.createElement("span");particle.className="lcfx-falling-glint";particle.textContent=["❄","✧","·","✦","❅"][i%5];
+  particle.style.setProperty("--x",((i*67)%98+1)+"%");particle.style.setProperty("--delay",(-((i*1.37)%19))+"s");
+  particle.style.setProperty("--duration",(9+(i%7)*1.5)+"s");particle.style.setProperty("--drift",(((i%2)?1:-1)*(12+(i%4)*7))+"px");
+  particle.style.setProperty("--size",(8+(i%4)*3)+"px");layer.appendChild(particle);
  }
  for(let i=0;i<3;i++){const streak=document.createElement("span");streak.className="lcfx-light-streak";streak.style.setProperty("--streak-y",(18+i*29)+"%");streak.style.setProperty("--streak-delay",(-i*4.7)+"s");layer.appendChild(streak);}
  document.body.appendChild(layer);
@@ -92,11 +92,6 @@ document.addEventListener("click",event=>{
   if(config.buttonShine&&target.matches("button:not(:disabled)")){
    const glint=document.createElement("span");glint.className="lcfx-button-glint";glint.setAttribute("aria-hidden","true");target.appendChild(glint);
    glint.addEventListener("animationend",()=>glint.remove(),{once:true});
-  }
-  if(config.touchRipple){
-   const rect=target.getBoundingClientRect(),ripple=document.createElement("span");ripple.className="lcfx-ripple";ripple.setAttribute("aria-hidden","true");
-   ripple.style.left=(event.clientX||rect.left+rect.width/2)+"px";ripple.style.top=(event.clientY||rect.top+rect.height/2)+"px";document.body.appendChild(ripple);
-   ripple.addEventListener("animationend",()=>ripple.remove(),{once:true});
   }
  },{passive:true});
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",load,{once:true});else load();
