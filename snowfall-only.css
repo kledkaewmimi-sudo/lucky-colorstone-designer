@@ -1,0 +1,6 @@
+/* Snowfall-only production effect. Scoped to Step 3; no other visual effects. */
+#luckySnowfallLayer{position:fixed;inset:105px 0 92px;z-index:35;overflow:hidden;pointer-events:none;contain:strict;display:none}
+body.snowfall-step3-active #luckySnowfallLayer{display:block}
+.lc-snow-particle{position:absolute;left:var(--x);top:-28px;color:rgba(255,255,255,.96);font-size:var(--size);line-height:1;text-shadow:0 0 7px rgba(255,255,255,.95),0 0 14px rgba(190,168,255,.72);opacity:0;will-change:transform,opacity;animation:lc-snow-fall var(--duration) linear var(--delay) infinite}
+@keyframes lc-snow-fall{0%{transform:translate3d(0,-24px,0) rotate(0);opacity:0}8%{opacity:.86}72%{opacity:.62}100%{transform:translate3d(var(--drift),115vh,0) rotate(210deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){#luckySnowfallLayer{display:none!important}}
