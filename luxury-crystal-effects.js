@@ -77,15 +77,18 @@ window.addEventListener("storage_sync",load);window.addEventListener("crm:authen
 document.addEventListener("visibilitychange",()=>{document.body.classList.toggle("lcfx-motion-paused",!motionAllowed());});
 REDUCED.addEventListener?.("change",()=>document.body.classList.toggle("lcfx-motion-paused",!motionAllowed()));
 document.addEventListener("click",event=>{
+ const card=event.target.closest?.(CARD_SELECTOR);
+ if(!config.enabled||!config.selectionPulse||!card||card.matches(".stone-card--sold-out,[aria-disabled='true']"))return;
+ requestAnimationFrame(()=>{
+  if(!card.isConnected||!card.matches(".selected,.active,.is-selected,.stone-card-selected,[aria-pressed='true']"))return;
+  const burst=document.createElement("span");burst.className="lcfx-selection-flare";burst.setAttribute("aria-hidden","true");burst.textContent="✧";
+  card.appendChild(burst);burst.addEventListener("animationend",()=>burst.remove(),{once:true});
+ });
+},true);
+document.addEventListener("click",event=>{
   if(!config.enabled||!motionAllowed())return;
   const target=event.target.closest("button:not(:disabled),.stone-card,[data-stone-id],[data-charm-id],[data-spacer-id]");
   if(!target)return;
-  if(config.selectionPulse&&target.matches(CARD_SELECTOR)&&!target.matches(".stone-card--sold-out,[aria-disabled='true']")){
-   if(target.matches(".selected,.active,.is-selected,.stone-card-selected,[aria-pressed='true']")){
-    const burst=document.createElement("span");burst.className="lcfx-selection-flare";burst.setAttribute("aria-hidden","true");burst.textContent="✧";
-    target.appendChild(burst);burst.addEventListener("animationend",()=>burst.remove(),{once:true});
-   }
-  }
   if(config.buttonShine&&target.matches("button:not(:disabled)")){
    const glint=document.createElement("span");glint.className="lcfx-button-glint";glint.setAttribute("aria-hidden","true");target.appendChild(glint);
    glint.addEventListener("animationend",()=>glint.remove(),{once:true});
