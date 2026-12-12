@@ -2,7 +2,7 @@
 const SETTINGS_VERSION=2;\nconst DEFAULTS={version:SETTINGS_VERSION,enabled:true,aurora:true,luckyAura:true,sparkle:true,selectedGlow:true,touchRipple:true,buttonShine:true,stepMotion:true};
 const CLASS_MAP={aurora:"lcfx-aurora",luckyAura:"lcfx-lucky-aura",sparkle:"lcfx-sparkle",selectedGlow:"lcfx-selected-glow",buttonShine:"lcfx-button-shine",stepMotion:"lcfx-step-motion"};
 const REDUCED=window.matchMedia("(prefers-reduced-motion: reduce)");
-let config={...DEFAULTS},cardObserver=null,refreshQueued=false;
+let config={...DEFAULTS},cardObserver=null;
 const CARD_SELECTOR=".stone-card,[data-stone-id],[data-charm-id],[data-spacer-id]";
 function motionAllowed(){return !REDUCED.matches&&!document.hidden;}
 function apply(){
@@ -23,8 +23,8 @@ function mount(){
  apply();
 }
 async function load(){
- try{const r=await fetch("/api/settings",{cache:"no-store"});if(!r.ok)throw new Error("settings unavailable");const s=await r.json();config={...DEFAULTS,...(s.luxuryCrystalEffects||{})};}
- catch(e){config={...DEFAULTS};console.info("[Luxury Crystal] Settings unavailable; effects remain off.");}
+ try{const r=await fetch("/api/settings",{cache:"no-store"});if(!r.ok)throw new Error("settings unavailable");const s=await r.json();const saved=s?.luxuryCrystalEffects;config=saved&&Number(saved.version)>=SETTINGS_VERSION?{...DEFAULTS,...saved}:{...DEFAULTS};}
+ catch(e){config={...DEFAULTS};console.info("[Luxury Crystal] Settings unavailable; using enabled UAT defaults.");}
  if(document.body)mount();
 }
 let refreshQueuedFlag=false;
