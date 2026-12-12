@@ -43,3 +43,6 @@ body.lcfx-selection-pulse .stone-card.selected::after,body.lcfx-selection-pulse 
 body.lcfx-motion-paused .lcfx-falling-glint,body.lcfx-motion-paused .lcfx-light-streak,body.lcfx-motion-paused .stone-card.selected,body.lcfx-motion-paused .stone-card.stone-card-selected{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){#luckyStep3MagicLayer{display:none!important}body.lcfx-selection-pulse .stone-card.selected,body.lcfx-selection-pulse .stone-card.stone-card-selected{animation:none!important;box-shadow:0 0 0 2px rgba(190,166,255,.72),0 0 14px rgba(197,174,255,.35)!important}.lcfx-selection-flare{display:none!important}}
 @media(max-width:600px){#luckyStep3MagicLayer{inset:96px 0 86px}}
+
+/* Explicitly suppress the old white touch-ripple interaction. */
+.lcfx-ripple{display:none!important}
