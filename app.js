@@ -6156,6 +6156,18 @@ function buildStoneCard({
       : `/${versionedImage.replace(/^\.\//, '')}`;
     img.addEventListener('error', () => {
       if (String(State.beadSize) !== '2') return;
+      const fallbackStone = dataAttributeName === 'stone-id'
+        ? STONES.find((entry) => entry.id === dataAttributeValue)
+        : null;
+      const fallbackImage = String(fallbackStone?.image || '').trim();
+      if (fallbackImage && !img.dataset.standardImageFallback) {
+        img.dataset.standardImageFallback = '1';
+        const versionedFallback = withCatalogImageVersion(fallbackImage, fallbackStone);
+        img.src = /^(?:https?:|data:|blob:|\/\/)/i.test(versionedFallback)
+          ? versionedFallback
+          : `/${versionedFallback.replace(/^\.\//, '')}`;
+        return;
+      }
       img.remove();
       const placeholder = document.createElement('span');
       placeholder.className = 'stone-card-media-label stone-card-media-label--pending';
