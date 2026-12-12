@@ -4018,6 +4018,9 @@ async function startProgressiveLineVerification() {
 }
 
 async function ensureStep1LineAuthorization({ explicitLogin = false } = {}) {
+  // UAT allows customers to enter the designer without a LINE session.
+  // Keep the identity gate for Production and preserve later checkout/OA guards.
+  if (!shouldRequireLineIdentityBeforeDesigner({ isUatMode: IS_UAT_MODE })) return true;
   if (!requiresLineLoginForCustomization()) return true;
   if (isLineIdentityAvailable()) {
     setStep1AuthStatus('verified');
@@ -4049,7 +4052,8 @@ async function attemptStep1AuthorizationAndContinue({ explicitLogin = false } = 
   // start the existing auto auth-entry flow on Next instead of forcing a
   // website Login button. Instagram/WebView contexts still use the explicit
   // prompt because canUseAutoAuthEntryForCustomization() is false there.
-  if (!explicitLogin && requiresLineLoginForCustomization() && !isLineIdentityAvailable()) {
+  if (shouldRequireLineIdentityBeforeDesigner({ isUatMode: IS_UAT_MODE })
+    && !explicitLogin && requiresLineLoginForCustomization() && !isLineIdentityAvailable()) {
     if (!canUseAutoAuthEntryForCustomization()) {
       setStep1AuthStatus('required');
       DOM.btnNext.disabled = false;
