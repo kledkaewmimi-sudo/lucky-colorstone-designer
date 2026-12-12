@@ -35,9 +35,10 @@ window.addEventListener("storage_sync",load);window.addEventListener("crm:authen
 document.addEventListener("visibilitychange",apply);REDUCED.addEventListener?.("change",apply);
 if("MutationObserver" in window){const observer=new MutationObserver(records=>{records.forEach(record=>{if(record.type!=="attributes"||!record.target.classList.contains("step-view"))return;const step=record.target;if(!step.classList.contains("active")){step.dataset.lcfxWasActive="";step.classList.remove("lcfx-step-enter");return;}if(step.dataset.lcfxWasActive!=="1"&&document.body.classList.contains("lcfx-step-motion")&&motionAllowed()){step.dataset.lcfxWasActive="1";step.classList.add("lcfx-step-enter");}});refresh();});const start=()=>observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});if(document.body)start();else document.addEventListener("DOMContentLoaded",start,{once:true});}
 document.addEventListener("click",event=>{
- if(!config.enabled||!config.touchRipple||!motionAllowed())return;
+ if(!config.enabled||!motionAllowed())return;
  const target=event.target.closest("button:not(:disabled),.stone-card,[data-stone-id],[data-charm-id],[data-spacer-id]");if(!target)return;
  if(config.buttonShine&&target.matches("button:not(:disabled)")){const glint=document.createElement("span");glint.className="lcfx-button-glint";glint.setAttribute("aria-hidden","true");target.appendChild(glint);glint.addEventListener("animationend",()=>glint.remove(),{once:true});}
+ if(!config.touchRipple)return;
  const rect=target.getBoundingClientRect(),ripple=document.createElement("span");ripple.className="lcfx-ripple";ripple.setAttribute("aria-hidden","true");
  ripple.style.left=(event.clientX||rect.left+rect.width/2)+"px";ripple.style.top=(event.clientY||rect.top+rect.height/2)+"px";document.body.appendChild(ripple);
  ripple.addEventListener("animationend",()=>ripple.remove(),{once:true});
