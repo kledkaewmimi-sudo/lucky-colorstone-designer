@@ -74,8 +74,7 @@ window.addEventListener("storage",event=>{if(event.key==="lucky_colorstone_setti
 window.addEventListener("storage_sync",load);window.addEventListener("crm:authenticated",load);
 document.addEventListener("visibilitychange",()=>{document.body.classList.toggle("lcfx-motion-paused",!motionAllowed());});
 REDUCED.addEventListener?.("change",()=>document.body.classList.toggle("lcfx-motion-paused",!motionAllowed()));
-if(config.buttonShine||config.touchRipple){
- document.addEventListener("click",event=>{
+document.addEventListener("click",event=>{
   if(!config.enabled||!motionAllowed())return;
   const target=event.target.closest("button:not(:disabled),.stone-card,[data-stone-id],[data-charm-id],[data-spacer-id]");
   if(!target)return;
@@ -89,5 +88,4 @@ if(config.buttonShine||config.touchRipple){
    ripple.addEventListener("animationend",()=>ripple.remove(),{once:true});
   }
  },{passive:true});
-}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",load,{once:true});else load();
