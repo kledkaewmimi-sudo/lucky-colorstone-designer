@@ -3,7 +3,7 @@ const DEFAULTS={enabled:false,aurora:false,luckyAura:false,sparkle:false,selecte
 const CLASS_MAP={aurora:"lcfx-aurora",luckyAura:"lcfx-lucky-aura",sparkle:"lcfx-sparkle",selectedGlow:"lcfx-selected-glow",buttonShine:"lcfx-button-shine",stepMotion:"lcfx-step-motion"};
 const REDUCED=window.matchMedia("(prefers-reduced-motion: reduce)");
 let config={...DEFAULTS},cardObserver=null,refreshQueued=false;
-const CARD_SELECTOR=".stone-card,[data-stone-id],.charm-card,[data-charm-id]";
+const CARD_SELECTOR=".stone-card,[data-stone-id],[data-charm-id],[data-spacer-id]";
 function motionAllowed(){return !REDUCED.matches&&!document.hidden;}
 function apply(){
  const active=!!config.enabled&&motionAllowed();
@@ -29,16 +29,16 @@ async function load(){
 }
 let refreshQueuedFlag=false;
 function refresh(){if(refreshQueuedFlag)return;refreshQueuedFlag=true;queueMicrotask(()=>{refreshQueuedFlag=false;syncCards();});}
-document.addEventListener("DOMContentLoaded",load,{once:true});
+
 window.addEventListener("storage",e=>{if(e.key==="lucky_colorstone_settings")load();});
 window.addEventListener("storage_sync",load);window.addEventListener("crm:authenticated",load);
 document.addEventListener("visibilitychange",apply);REDUCED.addEventListener?.("change",apply);
-if("MutationObserver" in window){const observer=new MutationObserver(refresh);const start=()=>observer.observe(document.body,{childList:true,subtree:true});if(document.body)start();else document.addEventListener("DOMContentLoaded",start,{once:true});}
+if("MutationObserver" in window){const observer=new MutationObserver(records=>{records.forEach(record=>{if(record.type==="attributes"&&record.target.classList.contains("step-view")&&record.target.classList.contains("active")&&document.body.classList.contains("lcfx-step-motion")&&motionAllowed()){record.target.classList.remove("lcfx-step-enter");void record.target.offsetWidth;record.target.classList.add("lcfx-step-enter");}});refresh();});const start=()=>observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});if(document.body)start();else document.addEventListener("DOMContentLoaded",start,{once:true});}
 document.addEventListener("click",event=>{
  if(!config.enabled||!config.touchRipple||!motionAllowed())return;
- const target=event.target.closest("button:not(:disabled),.stone-card,.charm-card,[data-stone-id],[data-charm-id]");if(!target)return;
+ const target=event.target.closest("button:not(:disabled),.stone-card,[data-stone-id],[data-charm-id],[data-spacer-id]");if(!target)return;
  const rect=target.getBoundingClientRect(),ripple=document.createElement("span");ripple.className="lcfx-ripple";ripple.setAttribute("aria-hidden","true");
  ripple.style.left=(event.clientX||rect.left+rect.width/2)+"px";ripple.style.top=(event.clientY||rect.top+rect.height/2)+"px";document.body.appendChild(ripple);
  ripple.addEventListener("animationend",()=>ripple.remove(),{once:true});
 },{passive:true});
-if(document.readyState!=="loading")load();
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",load,{once:true});else load();
