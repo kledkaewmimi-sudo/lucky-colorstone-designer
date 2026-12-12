@@ -17,8 +17,8 @@ function render(){
  master.addEventListener("change",()=>settings.enabled=master.checked);
  panel.querySelectorAll("[data-lcfx]").forEach(input=>input.addEventListener("change",()=>settings[input.dataset.lcfx]=input.checked));
  $("lcfxSave").addEventListener("click",save);
- $("lcfxOff").addEventListener("click",()=>{settings={...DEFAULTS};master.checked=false;panel.querySelectorAll("[data-lcfx]").forEach(i=>i.checked=false);save();});
- $("lcfxReset").addEventListener("click",()=>{settings={...DEFAULTS};master.checked=false;panel.querySelectorAll("[data-lcfx]").forEach(i=>i.checked=false);save();});
+ $("lcfxOff").addEventListener("click",()=>{settings={...DEFAULTS,enabled:false};master.checked=false;panel.querySelectorAll("[data-lcfx]").forEach(i=>i.checked=true);save();});
+ $("lcfxReset").addEventListener("click",()=>{settings={...DEFAULTS};master.checked=true;panel.querySelectorAll("[data-lcfx]").forEach(i=>i.checked=true);save();});
 }
 async function init(){
  if(localStorage.getItem("lucky_crm_session")!=="true")return;
