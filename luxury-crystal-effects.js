@@ -1,7 +1,7 @@
 /* UAT Luxury Crystal runtime — isolated, mobile-first effects. */
-const SETTINGS_VERSION=8;
-const DEFAULTS={version:SETTINGS_VERSION,enabled:true,aurora:true,luckyAura:true,sparkle:true,selectedGlow:true,touchRipple:true,buttonShine:true};
-const CLASS_MAP={aurora:"lcfx-aurora",luckyAura:"lcfx-lucky-aura",sparkle:"lcfx-sparkle",selectedGlow:"lcfx-selected-glow",buttonShine:"lcfx-button-shine"};
+const SETTINGS_VERSION=9;
+const DEFAULTS={version:SETTINGS_VERSION,enabled:true,aurora:true,luckyAura:true,sparkle:true,selectedGlow:true,touchRipple:true,buttonShine:true,step3Magic:true,selectionPulse:true};
+const CLASS_MAP={aurora:"lcfx-aurora",luckyAura:"lcfx-lucky-aura",sparkle:"lcfx-sparkle",selectedGlow:"lcfx-selected-glow",buttonShine:"lcfx-button-shine",step3Magic:"lcfx-step3-magic",selectionPulse:"lcfx-selection-pulse"};
 const REDUCED=window.matchMedia("(prefers-reduced-motion: reduce)");
 const CARD_SELECTOR=".stone-card,[data-stone-id],[data-charm-id],[data-spacer-id]";
 let config={...DEFAULTS},cardObserver=null,cardMutationObserver=null,refreshQueued=false;
@@ -10,6 +10,18 @@ function syncClasses(){
  const enabled=!!config.enabled;
  Object.entries(CLASS_MAP).forEach(([key,cls])=>document.body.classList.toggle(cls,enabled&&!!config[key]));
  document.body.classList.toggle("lcfx-motion-paused",!motionAllowed());
+}
+function ensureStep3MagicLayer(){
+ if(!config.enabled||!config.step3Magic||document.getElementById("luckyStep3MagicLayer"))return;
+ const layer=document.createElement("div");layer.id="luckyStep3MagicLayer";layer.setAttribute("aria-hidden","true");
+ for(let i=0;i<12;i++){
+  const particle=document.createElement("span");particle.className="lcfx-falling-glint";particle.textContent=i%3===0?"✧":"·";
+  particle.style.setProperty("--x",((i*37)%96+2)+"%");particle.style.setProperty("--delay",(-((i*1.73)%13))+"s");
+  particle.style.setProperty("--duration",(10+(i%5)*2)+"s");particle.style.setProperty("--drift",(((i%2)?1:-1)*(12+(i%4)*7))+"px");
+  particle.style.setProperty("--size",(10+(i%3)*4)+"px");layer.appendChild(particle);
+ }
+ for(let i=0;i<3;i++){const streak=document.createElement("span");streak.className="lcfx-light-streak";streak.style.setProperty("--streak-y",(18+i*29)+"%");streak.style.setProperty("--streak-delay",(-i*4.7)+"s");layer.appendChild(streak);}
+ document.body.appendChild(layer);
 }
 function ensureAuroraLayer(){
  if(!config.enabled||!config.aurora)return;
@@ -49,7 +61,7 @@ function setupObservers(){
  }
 }
 function apply(){
- syncClasses();ensureAuroraLayer();syncCards();setupObservers();
+ syncClasses();ensureAuroraLayer();ensureStep3MagicLayer();syncCards();setupObservers();
 }
 async function load(){
  try{
@@ -68,6 +80,12 @@ document.addEventListener("click",event=>{
   if(!config.enabled||!motionAllowed())return;
   const target=event.target.closest("button:not(:disabled),.stone-card,[data-stone-id],[data-charm-id],[data-spacer-id]");
   if(!target)return;
+  if(config.selectionPulse&&target.matches(CARD_SELECTOR)&&!target.matches(".stone-card--sold-out,[aria-disabled='true']")){
+   if(target.matches(".selected,.active,.is-selected,.stone-card-selected,[aria-pressed='true']")){
+    const burst=document.createElement("span");burst.className="lcfx-selection-flare";burst.setAttribute("aria-hidden","true");burst.textContent="✧";
+    target.appendChild(burst);burst.addEventListener("animationend",()=>burst.remove(),{once:true});
+   }
+  }
   if(config.buttonShine&&target.matches("button:not(:disabled)")){
    const glint=document.createElement("span");glint.className="lcfx-button-glint";glint.setAttribute("aria-hidden","true");target.appendChild(glint);
    glint.addEventListener("animationend",()=>glint.remove(),{once:true});
