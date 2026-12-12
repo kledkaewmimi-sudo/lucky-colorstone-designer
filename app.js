@@ -1901,7 +1901,7 @@ function initLandingSocialProof() {
       }
       const img = document.createElement('img');
       img.alt = '';
-      img.loading = 'lazy';
+      img.loading = imageLoading === 'eager' ? 'eager' : 'lazy';
       img.decoding = 'async';
       img.addEventListener('error', () => img.remove(), { once: true });
       img.src = src;
@@ -6041,6 +6041,7 @@ function buildStoneCard({
   imageAlt,
   imageClassName = 'stone-img',
   imageStyle = null,
+  imageLoading = 'lazy',
   mediaLabel = '',
   badge = null,
   soldOut = false,
@@ -6095,7 +6096,10 @@ function buildStoneCard({
 
   if (image) {
     const img = document.createElement('img');
-    img.src = withCatalogImageVersion(image);
+    const versionedImage = withCatalogImageVersion(image);
+    img.src = /^(?:https?:|data:|blob:|\/\/)/i.test(versionedImage)
+      ? versionedImage
+      : `/${versionedImage.replace(/^\.\//, '')}`;
     img.addEventListener('error', () => {
       if (String(State.beadSize) !== '2') return;
       img.remove();
@@ -8140,7 +8144,7 @@ function renderCatalogGrid() {
     : visibleStones.filter((s) => stoneMatchesGoalCategory(s, State.activeCategory));
     
   let berylCatalogPreview = null;
-  filtered.forEach(stone => {
+  filtered.forEach((stone, index) => {
     const displayState = getCustomerCatalogDisplayState(stone);
     const soldOut = displayState === 'sold_out';
     const catalogCurrentSize = getCurrentBeadSizeMm();
@@ -8154,6 +8158,7 @@ function renderCatalogGrid() {
         ? getBerylVisualImage(0)
         : withCatalogImageVersion(stone.image, stone),
       imageAlt: stone.name,
+      imageLoading: index < 8 ? 'eager' : 'lazy',
       nameTh: String(stone.nameTh || '').replace(/\s*2\s*มิล(?:ลิเมตร)?\s*$/u, ''),
       nameEn: stone.name,
       priceText: catalogPrice === null ? 'Select a size' : formatDisplayPrice(catalogPrice),
