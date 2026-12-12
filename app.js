@@ -1901,7 +1901,7 @@ function initLandingSocialProof() {
       }
       const img = document.createElement('img');
       img.alt = '';
-      img.loading = 'lazy';
+      img.loading = imageLoading === 'eager' ? 'eager' : 'lazy';
       img.decoding = 'async';
       img.addEventListener('error', () => img.remove(), { once: true });
       img.src = src;
@@ -4018,6 +4018,9 @@ async function startProgressiveLineVerification() {
 }
 
 async function ensureStep1LineAuthorization({ explicitLogin = false } = {}) {
+  // UAT allows customers to enter the designer without a LINE session.
+  // Keep the identity gate for Production and preserve later checkout/OA guards.
+  if (!shouldRequireLineIdentityBeforeDesigner({ isUatMode: IS_UAT_MODE })) return true;
   if (!requiresLineLoginForCustomization()) return true;
   if (isLineIdentityAvailable()) {
     setStep1AuthStatus('verified');
@@ -4049,7 +4052,8 @@ async function attemptStep1AuthorizationAndContinue({ explicitLogin = false } = 
   // start the existing auto auth-entry flow on Next instead of forcing a
   // website Login button. Instagram/WebView contexts still use the explicit
   // prompt because canUseAutoAuthEntryForCustomization() is false there.
-  if (!explicitLogin && requiresLineLoginForCustomization() && !isLineIdentityAvailable()) {
+  if (shouldRequireLineIdentityBeforeDesigner({ isUatMode: IS_UAT_MODE })
+    && !explicitLogin && requiresLineLoginForCustomization() && !isLineIdentityAvailable()) {
     if (!canUseAutoAuthEntryForCustomization()) {
       setStep1AuthStatus('required');
       DOM.btnNext.disabled = false;
@@ -4148,6 +4152,16 @@ function setupLandingEvents() {
       lineDebugTrace('STARTUP_PROMISE_BEGIN', { captureState: true });
       await customerStartupBootstrapPromise;
       lineDebugTrace('STARTUP_PROMISE_RESOLVED', { captureState: true });
+      // A customer may already have advanced from Step 1 while startup/LIFF
+      // bootstrap was still pending. Never let this stale landing continuation
+      // reset their newer step back to Step 1.
+      if (State.currentStep !== 1) {
+        lineDebugTrace('STARTUP_CONTINUATION_SKIPPED_AFTER_NAVIGATION', {
+          details: { currentStep: State.currentStep }
+        });
+        resetLandingStartState();
+        return;
+      }
     } catch (bootstrapError) {
       lineDebugTrace('STARTUP_PROMISE_REJECTED', { details: { error: sanitizeLineDebugText(bootstrapError?.message || bootstrapError, 180) } });
       console.warn('Start customization blocked by startup bootstrap failure.', bootstrapError);
@@ -5197,10 +5211,19 @@ async function renderStepViews() {
     stopBerylCatalogRotation();
   }
   if (State.currentStep >= 3) {
-    // Performance: the Step 3 paint must never wait on the catalog backend (it can cold-start for
-    // several seconds on UAT). Paint from the already-warm in-memory catalog, fall back to the
-    // deployment's bundled static catalog, and refresh authoritative data in the background.
-    await ensureStep3CatalogCaches();
+    // Step 3 must remain navigable even when a bundled catalog request stalls on mobile.
+    // The authoritative catalog refresh is already background-only; cap only the local seed wait.
+    let catalogSeedTimer = null;
+    const catalogSeedReady = await Promise.race([
+      ensureStep3CatalogCaches(),
+      new Promise((resolve) => {
+        catalogSeedTimer = window.setTimeout(() => resolve(false), 3500);
+      })
+    ]);
+    if (catalogSeedTimer !== null) window.clearTimeout(catalogSeedTimer);
+    if (!catalogSeedReady) {
+      console.warn('[step3] Local catalog seed exceeded 3.5s; continuing with available in-memory catalog.');
+    }
     if (State.currentStep !== requestedStep) {
       if (requestedStep === 3) DOM.stepViews[2]?.removeAttribute('aria-busy');
       return;
@@ -5279,6 +5302,19 @@ async function goToStep(step) {
       await renderStep2ToStep3Atomically();
     } else {
       await renderApp();
+    }
+    // Re-commit navigation UI after the complete render. This guards against
+    // late startup/render work leaving the step state updated while the visible
+    // step panels and progress indicator still reflect the previous step.
+    if (State.currentStep === step) {
+      syncActiveStepView();
+      renderStepper();
+      console.info('[UAT-NAV] UI commit verified.', {
+        requestedStep: step,
+        currentStep: State.currentStep,
+        activeViews: DOM.stepViews.map((view) => view?.classList.contains('active') || false),
+        indicator: DOM.stepIndicatorLabel?.textContent || ''
+      });
     }
   } finally {
     if (step === 4) step4AuthorizationInProgress = false;
@@ -5381,6 +5417,24 @@ function setupNavigationEvents() {
       await handleStripeCheckout();
     } else {
       if (State.currentStep === 1) {
+        // UAT Step 1 must never wait for LIFF or any authentication bootstrap.
+        if (IS_UAT_MODE) {
+          console.info('[UAT-NAV] Step 1 Next clicked; entering Step 2 directly.');
+          try {
+            const navigated = await goToStep(2);
+            console.info('[UAT-NAV] Step 2 navigation finished.', {
+              navigated,
+              currentStep: State.currentStep
+            });
+            if (State.currentStep !== 2) {
+              showToast('ระบบยังไม่สามารถเปิดขั้นตอนถัดไปได้ กรุณาลองอีกครั้ง', 3500);
+            }
+          } catch (error) {
+            console.error('[UAT-NAV] Step 1 to Step 2 failed.', error);
+            showToast('เปิดขั้นตอนถัดไปไม่สำเร็จ กรุณาลองอีกครั้ง', 3500);
+          }
+          return;
+        }
         await attemptStep1AuthorizationAndContinue();
         return;
       }
@@ -6041,6 +6095,7 @@ function buildStoneCard({
   imageAlt,
   imageClassName = 'stone-img',
   imageStyle = null,
+  imageLoading = 'lazy',
   mediaLabel = '',
   badge = null,
   soldOut = false,
@@ -6095,9 +6150,24 @@ function buildStoneCard({
 
   if (image) {
     const img = document.createElement('img');
-    img.src = withCatalogImageVersion(image);
+    const versionedImage = withCatalogImageVersion(image);
+    img.src = /^(?:https?:|data:|blob:|\/\/)/i.test(versionedImage)
+      ? versionedImage
+      : `/${versionedImage.replace(/^\.\//, '')}`;
     img.addEventListener('error', () => {
       if (String(State.beadSize) !== '2') return;
+      const fallbackStone = dataAttributeName === 'stone-id'
+        ? STONES.find((entry) => entry.id === dataAttributeValue)
+        : null;
+      const fallbackImage = String(fallbackStone?.image || '').trim();
+      if (fallbackImage && !img.dataset.standardImageFallback) {
+        img.dataset.standardImageFallback = '1';
+        const versionedFallback = withCatalogImageVersion(fallbackImage, fallbackStone);
+        img.src = /^(?:https?:|data:|blob:|\/\/)/i.test(versionedFallback)
+          ? versionedFallback
+          : `/${versionedFallback.replace(/^\.\//, '')}`;
+        return;
+      }
       img.remove();
       const placeholder = document.createElement('span');
       placeholder.className = 'stone-card-media-label stone-card-media-label--pending';
@@ -8140,7 +8210,7 @@ function renderCatalogGrid() {
     : visibleStones.filter((s) => stoneMatchesGoalCategory(s, State.activeCategory));
     
   let berylCatalogPreview = null;
-  filtered.forEach(stone => {
+  filtered.forEach((stone, index) => {
     const displayState = getCustomerCatalogDisplayState(stone);
     const soldOut = displayState === 'sold_out';
     const catalogCurrentSize = getCurrentBeadSizeMm();
@@ -8154,6 +8224,7 @@ function renderCatalogGrid() {
         ? getBerylVisualImage(0)
         : withCatalogImageVersion(stone.image, stone),
       imageAlt: stone.name,
+      imageLoading: index < 8 ? 'eager' : 'lazy',
       nameTh: String(stone.nameTh || '').replace(/\s*2\s*มิล(?:ลิเมตร)?\s*$/u, ''),
       nameEn: stone.name,
       priceText: catalogPrice === null ? 'Select a size' : formatDisplayPrice(catalogPrice),

@@ -61,3 +61,15 @@ test('designer stone cards never render missing catalog fields as the literal un
   assert.match(app, /priceTag\.textContent = String\(priceText \?\? ''\)\.trim\(\) \|\| '฿0'/);
   assert.doesNotMatch(app, /(?:thName|enName|priceTag)\.textContent = (?:nameTh|nameEn|priceText);/);
 });
+
+test('2mm size card uses a round faceted crystal icon and shows a NEW wrist-preview badge', () => {
+  assert.match(html, /bead-size-hand-panel-2mm[\\s\\S]*?bead-size-new-badge[^>]*>ใหม่<\\/span>/);
+  assert.match(css, /\\.bead-preview-faceted-2mm[\\s\\S]*?border-radius:\\s*50%/);
+  assert.match(css, /\\.bead-size-new-badge[\\s\\S]*?position:\\s*absolute/);
+});
+
+test('missing 2mm stone thumbnails fall back to the standard stone image before placeholder', () => {
+  assert.match(app, /const fallbackStone = dataAttributeName === 'stone-id'[\\s\\S]*?STONES\\.find\\(\\(entry\\) => entry\\.id === dataAttributeValue\\)/);
+  assert.match(app, /img\\.dataset\\.standardImageFallback = '1'/);
+  assert.match(app, /withCatalogImageVersion\\(fallbackImage, fallbackStone\\)/);
+});

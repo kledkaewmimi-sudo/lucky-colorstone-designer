@@ -755,6 +755,7 @@ function setupAuthEvents() {
     // Auth logic - Senior Admin Default Setup
     if (user === 'admin' && pass === 'lucky123') {
       localStorage.setItem('lucky_crm_session', 'true');
+      window.dispatchEvent(new Event('crm:authenticated'));
       CRMState.sessionActive = true;
       DOM.loginErrorMsg.style.display = 'none';
       DOM.loginPortal.style.display = 'none';
