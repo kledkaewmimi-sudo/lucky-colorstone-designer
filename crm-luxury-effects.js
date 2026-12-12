@@ -1,7 +1,7 @@
 /* CRM panel for UAT visual feature flags. These flags are cosmetic, not access-control secrets. */
-const SETTINGS_VERSION=9;
-const DEFAULTS={version:SETTINGS_VERSION,enabled:true,aurora:true,luckyAura:true,sparkle:true,selectedGlow:true,touchRipple:true,buttonShine:true,step3Magic:true,selectionPulse:true};
-const OPTIONS=[["aurora","Aurora Background","แสงบรรยากาศพื้นหลัง"],["luckyAura","Lucky Aura","ออร่ารอบน้อง Lucky"],["sparkle","Crystal Sparkle","ประกายแสงบนการ์ดหิน"],["selectedGlow","Selected Glow","ไฮไลต์หินหรือ Charm ที่เลือก"],["touchRipple","Touch Ripple","แสงกระเพื่อมเมื่อแตะ"],["buttonShine","Button Shine","แสงสะท้อนบนปุ่ม"],["step3Magic","Step 3 Magic","ประกายแสงโปรยปรายและแสงวิ่งบนหน้าเลือกหิน"],["selectionPulse","Selection Pulse","ขอบการ์ดหินที่เลือกเรืองแสงและกระเพื่อมเบา ๆ"]];
+const SETTINGS_VERSION=10;
+const DEFAULTS={version:SETTINGS_VERSION,enabled:true,aurora:true,luckyAura:true,sparkle:true,selectedGlow:true,touchRipple:false,buttonShine:true,step3Magic:true,selectionPulse:true};
+const OPTIONS=[["aurora","Aurora Background","แสงบรรยากาศพื้นหลัง"],["luckyAura","Lucky Aura","ออร่ารอบน้อง Lucky"],["sparkle","Crystal Sparkle","ประกายแสงบนการ์ดหิน"],["selectedGlow","Selected Glow","ไฮไลต์หินหรือ Charm ที่เลือก"],["buttonShine","Button Shine","แสงสะท้อนบนปุ่ม"],["step3Magic","Step 3 Magic","ประกายแสงโปรยปรายและแสงวิ่งบนหน้าเลือกหิน"],["selectionPulse","Selection Pulse","ขอบการ์ดหินที่เลือกเรืองแสงและกระเพื่อมเบา ๆ"]];
 const $=id=>document.getElementById(id);
 let settings={};
 async function read(){const r=await fetch("/api/settings",{cache:"no-store"});if(!r.ok)throw new Error("โหลด Settings ไม่สำเร็จ");return r.json();}
