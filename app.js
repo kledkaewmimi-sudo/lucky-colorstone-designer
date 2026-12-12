@@ -4152,6 +4152,16 @@ function setupLandingEvents() {
       lineDebugTrace('STARTUP_PROMISE_BEGIN', { captureState: true });
       await customerStartupBootstrapPromise;
       lineDebugTrace('STARTUP_PROMISE_RESOLVED', { captureState: true });
+      // A customer may already have advanced from Step 1 while startup/LIFF
+      // bootstrap was still pending. Never let this stale landing continuation
+      // reset their newer step back to Step 1.
+      if (State.currentStep !== 1) {
+        lineDebugTrace('STARTUP_CONTINUATION_SKIPPED_AFTER_NAVIGATION', {
+          details: { currentStep: State.currentStep }
+        });
+        resetLandingStartState();
+        return;
+      }
     } catch (bootstrapError) {
       lineDebugTrace('STARTUP_PROMISE_REJECTED', { details: { error: sanitizeLineDebugText(bootstrapError?.message || bootstrapError, 180) } });
       console.warn('Start customization blocked by startup bootstrap failure.', bootstrapError);
