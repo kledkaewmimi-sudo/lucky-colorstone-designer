@@ -22,3 +22,7 @@ body.lcfx-motion-paused #luckyLuxuryCrystalLayer::before,body.lcfx-motion-paused
 @media(hover:hover) and (pointer:fine){body.lcfx-button-shine button:hover:not(:disabled),body.lcfx-button-shine .btn:hover{box-shadow:0 0 0 1px rgba(255,255,255,.5),0 0 15px rgba(255,255,255,.32)}}
 @media(prefers-reduced-motion:reduce){#luckyLuxuryCrystalLayer{display:none!important}.lcfx-ripple{display:none!important}body.lcfx-step-motion .step-view.lcfx-step-enter{animation:none!important}body.lcfx-sparkle .lcfx-card-sparkle{animation:none!important;opacity:.45}}
 @media(max-width:600px){#luckyLuxuryCrystalLayer::before{filter:blur(18px)}body.lcfx-aurora #luckyLuxuryCrystalLayer{opacity:.82}.lcfx-ripple{width:10px;height:10px}}
+
+.lcfx-button-glint{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:2}.lcfx-button-glint::before{content:"";position:absolute;top:-35%;bottom:-35%;left:-45%;width:38%;transform:skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.56),rgba(255,255,255,.12),transparent);animation:lcfx-button-glint .62s ease-out forwards}
+@keyframes lcfx-button-glint{to{left:125%}}
+@media(prefers-reduced-motion:reduce){.lcfx-button-glint{display:none!important}}
