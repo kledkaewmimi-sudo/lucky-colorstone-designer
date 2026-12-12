@@ -1,5 +1,5 @@
 /* CRM panel for UAT visual feature flags. These flags are cosmetic, not access-control secrets. */
-const DEFAULTS={enabled:false,aurora:false,luckyAura:false,sparkle:false,selectedGlow:false,touchRipple:false,buttonShine:false,stepMotion:false};
+const DEFAULTS={enabled:true,aurora:true,luckyAura:true,sparkle:true,selectedGlow:true,touchRipple:true,buttonShine:true,stepMotion:true};
 const OPTIONS=[["aurora","Aurora Background","แสงบรรยากาศพื้นหลัง"],["luckyAura","Lucky Aura","ออร่ารอบน้อง Lucky"],["sparkle","Crystal Sparkle","ประกายแสงบนการ์ดหิน"],["selectedGlow","Selected Glow","ไฮไลต์หินหรือ Charm ที่เลือก"],["touchRipple","Touch Ripple","แสงกระเพื่อมเมื่อแตะ"],["buttonShine","Button Shine","แสงสะท้อนบนปุ่ม"],["stepMotion","Step Transition","การเปลี่ยน Step แบบนุ่มนวล"]];
 const $=id=>document.getElementById(id);
 let settings={};
