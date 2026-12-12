@@ -5394,6 +5394,13 @@ function setupNavigationEvents() {
       await handleStripeCheckout();
     } else {
       if (State.currentStep === 1) {
+        // UAT-only: Step 1 is a wrist-size selection screen, not an identity
+        // boundary. Navigate directly so no background LIFF/auth promise can
+        // hold the customer on Step 1. Production keeps its existing auth flow.
+        if (!shouldRequireLineIdentityBeforeDesigner({ isUatMode: IS_UAT_MODE })) {
+          await goToStep(2);
+          return;
+        }
         await attemptStep1AuthorizationAndContinue();
         return;
       }
