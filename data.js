@@ -1445,7 +1445,7 @@ export function mergeTwoMmFacetedCatalogRecords(apiRecords = [], bundledRecords 
         ...current,
         sizes,
         p2: hasValidStonePrice(current.p2) ? current.p2 : bundled.p2,
-        image: current.image || bundled.image,
+        image: bundled.image,
         name: current.name || bundled.name,
         nameTh: current.nameTh || bundled.nameTh,
         color: current.color || bundled.color
