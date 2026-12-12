@@ -5394,11 +5394,22 @@ function setupNavigationEvents() {
       await handleStripeCheckout();
     } else {
       if (State.currentStep === 1) {
-        // UAT-only: Step 1 is a wrist-size selection screen, not an identity
-        // boundary. Navigate directly so no background LIFF/auth promise can
-        // hold the customer on Step 1. Production keeps its existing auth flow.
-        if (!shouldRequireLineIdentityBeforeDesigner({ isUatMode: IS_UAT_MODE })) {
-          await goToStep(2);
+        // UAT Step 1 must never wait for LIFF or any authentication bootstrap.
+        if (IS_UAT_MODE) {
+          console.info('[UAT-NAV] Step 1 Next clicked; entering Step 2 directly.');
+          try {
+            const navigated = await goToStep(2);
+            console.info('[UAT-NAV] Step 2 navigation finished.', {
+              navigated,
+              currentStep: State.currentStep
+            });
+            if (State.currentStep !== 2) {
+              showToast('ระบบยังไม่สามารถเปิดขั้นตอนถัดไปได้ กรุณาลองอีกครั้ง', 3500);
+            }
+          } catch (error) {
+            console.error('[UAT-NAV] Step 1 to Step 2 failed.', error);
+            showToast('เปิดขั้นตอนถัดไปไม่สำเร็จ กรุณาลองอีกครั้ง', 3500);
+          }
           return;
         }
         await attemptStep1AuthorizationAndContinue();
