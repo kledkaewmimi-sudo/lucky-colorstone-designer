@@ -5303,6 +5303,19 @@ async function goToStep(step) {
     } else {
       await renderApp();
     }
+    // Re-commit navigation UI after the complete render. This guards against
+    // late startup/render work leaving the step state updated while the visible
+    // step panels and progress indicator still reflect the previous step.
+    if (State.currentStep === step) {
+      syncActiveStepView();
+      renderStepper();
+      console.info('[UAT-NAV] UI commit verified.', {
+        requestedStep: step,
+        currentStep: State.currentStep,
+        activeViews: DOM.stepViews.map((view) => view?.classList.contains('active') || false),
+        indicator: DOM.stepIndicatorLabel?.textContent || ''
+      });
+    }
   } finally {
     if (step === 4) step4AuthorizationInProgress = false;
   }
