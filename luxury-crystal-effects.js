@@ -1,32 +1,44 @@
-/* UAT Luxury Crystal runtime. All effects default OFF and never alter image assets. */
+/* UAT Luxury Crystal runtime — mobile-first, additive and fail-safe. */
 const DEFAULTS={enabled:false,aurora:false,luckyAura:false,sparkle:false,selectedGlow:false,touchRipple:false,buttonShine:false,stepMotion:false};
 const CLASS_MAP={aurora:"lcfx-aurora",luckyAura:"lcfx-lucky-aura",sparkle:"lcfx-sparkle",selectedGlow:"lcfx-selected-glow",buttonShine:"lcfx-button-shine",stepMotion:"lcfx-step-motion"};
-let config={...DEFAULTS};
+const REDUCED=window.matchMedia("(prefers-reduced-motion: reduce)");
+let config={...DEFAULTS},cardObserver=null,refreshQueued=false;
+const CARD_SELECTOR=".stone-card,[data-stone-id],.charm-card,[data-charm-id]";
+function motionAllowed(){return !REDUCED.matches&&!document.hidden;}
 function apply(){
- const active=!!config.enabled&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const active=!!config.enabled&&motionAllowed();
  Object.entries(CLASS_MAP).forEach(([key,cls])=>document.body.classList.toggle(cls,active&&!!config[key]));
+ document.body.classList.toggle("lcfx-motion-paused",!motionAllowed());syncCards();
+}
+function syncCards(){
+ if(!document.body.classList.contains("lcfx-sparkle")){document.querySelectorAll(".lcfx-card-sparkle").forEach(node=>node.remove());return;}
+ document.querySelectorAll(CARD_SELECTOR).forEach(card=>{
+  if(!card.querySelector(":scope > .lcfx-card-sparkle")){const node=document.createElement("span");node.className="lcfx-card-sparkle";node.setAttribute("aria-hidden","true");card.appendChild(node);}
+  const node=card.querySelector(":scope > .lcfx-card-sparkle");if(cardObserver)cardObserver.observe(node);
+ });
 }
 function mount(){
- if(!document.getElementById("luckyLuxuryCrystalLayer")){
-  const layer=document.createElement("div");layer.id="luckyLuxuryCrystalLayer";layer.setAttribute("aria-hidden","true");document.body.appendChild(layer);
- }
+ if(!document.getElementById("luckyLuxuryCrystalLayer")){const layer=document.createElement("div");layer.id="luckyLuxuryCrystalLayer";layer.setAttribute("aria-hidden","true");document.body.appendChild(layer);}
+ if("IntersectionObserver" in window&&!cardObserver)cardObserver=new IntersectionObserver(entries=>entries.forEach(entry=>entry.target.classList.toggle("lcfx-in-view",entry.isIntersecting)),{threshold:.05});
  apply();
 }
 async function load(){
- try{const r=await fetch("/api/settings",{cache:"no-store"});if(!r.ok)return;const s=await r.json();config={...DEFAULTS,...(s.luxuryCrystalEffects||{})};}
- catch(e){console.info("[Luxury Crystal] Settings unavailable; effects remain off.");}
- mount();
+ try{const r=await fetch("/api/settings",{cache:"no-store"});if(!r.ok)throw new Error("settings unavailable");const s=await r.json();config={...DEFAULTS,...(s.luxuryCrystalEffects||{})};}
+ catch(e){config={...DEFAULTS};console.info("[Luxury Crystal] Settings unavailable; effects remain off.");}
+ if(document.body)mount();
 }
+let refreshQueuedFlag=false;
+function refresh(){if(refreshQueuedFlag)return;refreshQueuedFlag=true;queueMicrotask(()=>{refreshQueuedFlag=false;syncCards();});}
 document.addEventListener("DOMContentLoaded",load,{once:true});
 window.addEventListener("storage",e=>{if(e.key==="lucky_colorstone_settings")load();});
-window.addEventListener("storage_sync",load);
+window.addEventListener("storage_sync",load);window.addEventListener("crm:authenticated",load);
+document.addEventListener("visibilitychange",apply);REDUCED.addEventListener?.("change",apply);
+if("MutationObserver" in window){const observer=new MutationObserver(refresh);const start=()=>observer.observe(document.body,{childList:true,subtree:true});if(document.body)start();else document.addEventListener("DOMContentLoaded",start,{once:true});}
 document.addEventListener("click",event=>{
- if(!config.enabled||!config.touchRipple||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
- const target=event.target.closest("button,.stone-card,.charm-card,[data-stone-id]");
- if(!target||target.matches(":disabled"))return;
- const rect=target.getBoundingClientRect();const dot=document.createElement("span");dot.className="lcfx-ripple";
- dot.style.left=((event.clientX||rect.left+rect.width/2)-rect.left)+"px";dot.style.top=((event.clientY||rect.top+rect.height/2)-rect.top)+"px";
- if(getComputedStyle(target).position==="static")target.style.position="relative";
- target.style.overflow="hidden";target.appendChild(dot);dot.addEventListener("animationend",()=>dot.remove(),{once:true});
+ if(!config.enabled||!config.touchRipple||!motionAllowed())return;
+ const target=event.target.closest("button:not(:disabled),.stone-card,.charm-card,[data-stone-id],[data-charm-id]");if(!target)return;
+ const rect=target.getBoundingClientRect(),ripple=document.createElement("span");ripple.className="lcfx-ripple";ripple.setAttribute("aria-hidden","true");
+ ripple.style.left=(event.clientX||rect.left+rect.width/2)+"px";ripple.style.top=(event.clientY||rect.top+rect.height/2)+"px";document.body.appendChild(ripple);
+ ripple.addEventListener("animationend",()=>ripple.remove(),{once:true});
 },{passive:true});
-load();
+if(document.readyState!=="loading")load();
