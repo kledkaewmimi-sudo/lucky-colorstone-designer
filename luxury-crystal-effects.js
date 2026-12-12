@@ -37,6 +37,7 @@ if("MutationObserver" in window){const observer=new MutationObserver(records=>{r
 document.addEventListener("click",event=>{
  if(!config.enabled||!config.touchRipple||!motionAllowed())return;
  const target=event.target.closest("button:not(:disabled),.stone-card,[data-stone-id],[data-charm-id],[data-spacer-id]");if(!target)return;
+ if(config.buttonShine&&target.matches("button:not(:disabled)")){const glint=document.createElement("span");glint.className="lcfx-button-glint";glint.setAttribute("aria-hidden","true");target.appendChild(glint);glint.addEventListener("animationend",()=>glint.remove(),{once:true});}
  const rect=target.getBoundingClientRect(),ripple=document.createElement("span");ripple.className="lcfx-ripple";ripple.setAttribute("aria-hidden","true");
  ripple.style.left=(event.clientX||rect.left+rect.width/2)+"px";ripple.style.top=(event.clientY||rect.top+rect.height/2)+"px";document.body.appendChild(ripple);
  ripple.addEventListener("animationend",()=>ripple.remove(),{once:true});
