@@ -1,6 +1,6 @@
 /* UAT Luxury Crystal runtime — isolated, mobile-first effects. */
-const SETTINGS_VERSION=5;
-const DEFAULTS={version:SETTINGS_VERSION,enabled:true,aurora:true,luckyAura:false,sparkle:true,selectedGlow:true,touchRipple:false,buttonShine:false,stepMotion:false};
+const SETTINGS_VERSION=6;
+const DEFAULTS={version:SETTINGS_VERSION,enabled:true,aurora:true,luckyAura:true,sparkle:true,selectedGlow:true,touchRipple:true,buttonShine:true,stepMotion:true};
 const CLASS_MAP={aurora:"lcfx-aurora",luckyAura:"lcfx-lucky-aura",sparkle:"lcfx-sparkle",selectedGlow:"lcfx-selected-glow",buttonShine:"lcfx-button-shine",stepMotion:"lcfx-step-motion"};
 const REDUCED=window.matchMedia("(prefers-reduced-motion: reduce)");
 const CARD_SELECTOR=".stone-card,[data-stone-id],[data-charm-id],[data-spacer-id]";
