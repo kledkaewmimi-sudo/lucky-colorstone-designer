@@ -5197,10 +5197,19 @@ async function renderStepViews() {
     stopBerylCatalogRotation();
   }
   if (State.currentStep >= 3) {
-    // Performance: the Step 3 paint must never wait on the catalog backend (it can cold-start for
-    // several seconds on UAT). Paint from the already-warm in-memory catalog, fall back to the
-    // deployment's bundled static catalog, and refresh authoritative data in the background.
-    await ensureStep3CatalogCaches();
+    // Step 3 must remain navigable even when a bundled catalog request stalls on mobile.
+    // The authoritative catalog refresh is already background-only; cap only the local seed wait.
+    let catalogSeedTimer = null;
+    const catalogSeedReady = await Promise.race([
+      ensureStep3CatalogCaches(),
+      new Promise((resolve) => {
+        catalogSeedTimer = window.setTimeout(() => resolve(false), 3500);
+      })
+    ]);
+    if (catalogSeedTimer !== null) window.clearTimeout(catalogSeedTimer);
+    if (!catalogSeedReady) {
+      console.warn('[step3] Local catalog seed exceeded 3.5s; continuing with available in-memory catalog.');
+    }
     if (State.currentStep !== requestedStep) {
       if (requestedStep === 3) DOM.stepViews[2]?.removeAttribute('aria-busy');
       return;
