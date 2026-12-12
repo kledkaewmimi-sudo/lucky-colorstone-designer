@@ -6,7 +6,7 @@ let config={...DEFAULTS},cardObserver=null,refreshQueued=false;
 const CARD_SELECTOR=".stone-card,[data-stone-id],[data-charm-id],[data-spacer-id]";
 function motionAllowed(){return !REDUCED.matches&&!document.hidden;}
 function apply(){
- const active=!!config.enabled&&motionAllowed();
+ const active=!!config.enabled;
  Object.entries(CLASS_MAP).forEach(([key,cls])=>document.body.classList.toggle(cls,active&&!!config[key]));
  document.body.classList.toggle("lcfx-motion-paused",!motionAllowed());syncCards();
 }
