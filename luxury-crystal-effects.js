@@ -1,5 +1,5 @@
 /* UAT Luxury Crystal runtime — mobile-first, additive and fail-safe. */
-const DEFAULTS={enabled:false,aurora:false,luckyAura:false,sparkle:false,selectedGlow:false,touchRipple:false,buttonShine:false,stepMotion:false};
+const DEFAULTS={enabled:true,aurora:true,luckyAura:true,sparkle:true,selectedGlow:true,touchRipple:true,buttonShine:true,stepMotion:true};
 const CLASS_MAP={aurora:"lcfx-aurora",luckyAura:"lcfx-lucky-aura",sparkle:"lcfx-sparkle",selectedGlow:"lcfx-selected-glow",buttonShine:"lcfx-button-shine",stepMotion:"lcfx-step-motion"};
 const REDUCED=window.matchMedia("(prefers-reduced-motion: reduce)");
 let config={...DEFAULTS},cardObserver=null,refreshQueued=false;
