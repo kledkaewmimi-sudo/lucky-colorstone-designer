@@ -6,7 +6,8 @@ body.lcfx-aurora #luckyLuxuryCrystalLayer{opacity:1}
 #luckyLuxuryCrystalLayer::after{background:linear-gradient(112deg,transparent 35%,rgba(255,255,255,.10) 48%,rgba(255,255,255,.02) 54%,transparent 66%);transform:translateX(-45%);animation:lcfx-sweep 18s ease-in-out infinite}
 body.lcfx-lucky-aura [id*="luckyMascot"],body.lcfx-lucky-aura .lucky-mascot,body.lcfx-lucky-aura .lucky-character{filter:drop-shadow(0 0 9px rgba(255,255,255,.38)) drop-shadow(0 0 16px rgba(235,225,255,.18))}
 body.lcfx-selected-glow .stone-card.selected,body.lcfx-selected-glow .stone-card.active,body.lcfx-selected-glow .stone-card.is-selected,body.lcfx-selected-glow .stone-card.stone-card-selected,body.lcfx-selected-glow [data-stone-id].selected,body.lcfx-selected-glow [data-stone-id].stone-card-selected,body.lcfx-selected-glow .charm-card.selected,body.lcfx-selected-glow [data-charm-id].selected,body.lcfx-selected-glow [data-charm-id].stone-card-selected{box-shadow:0 0 0 1px rgba(255,255,255,.9),0 0 16px rgba(255,255,255,.48),0 0 24px rgba(196,177,235,.24)!important}
-body.lcfx-sparkle .stone-card,body.lcfx-sparkle [data-stone-id],body.lcfx-sparkle .charm-card,body.lcfx-sparkle [data-charm-id]{position:relative}\n.lcfx-card-sparkle{position:absolute;top:8px;right:10px;width:9px;height:9px;pointer-events:none;z-index:2;opacity:0;color:#fff}
+body.lcfx-sparkle .stone-card,body.lcfx-sparkle [data-stone-id],body.lcfx-sparkle .charm-card,body.lcfx-sparkle [data-charm-id]{position:relative}
+.lcfx-card-sparkle{position:absolute;top:8px;right:10px;width:9px;height:9px;pointer-events:none;z-index:2;opacity:0;color:#fff}
 .lcfx-card-sparkle::before{content:"✧";position:absolute;inset:-5px;font-size:18px;line-height:18px;color:#fff;text-shadow:0 0 7px #fff,0 0 14px rgba(210,195,255,.85)}
 body.lcfx-sparkle .lcfx-card-sparkle.lcfx-in-view{animation:lcfx-twinkle 3.4s ease-in-out infinite}
 .lcfx-ripple{position:fixed;z-index:9999;pointer-events:none;width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.68);box-shadow:0 0 12px rgba(255,255,255,.8);transform:translate(-50%,-50%) scale(0);animation:lcfx-ripple .58s ease-out forwards}
@@ -22,7 +23,6 @@ body.lcfx-motion-paused #luckyLuxuryCrystalLayer::before,body.lcfx-motion-paused
 @media(hover:hover) and (pointer:fine){body.lcfx-button-shine button:hover:not(:disabled),body.lcfx-button-shine .btn:hover{box-shadow:0 0 0 1px rgba(255,255,255,.5),0 0 15px rgba(255,255,255,.32)}}
 @media(prefers-reduced-motion:reduce){#luckyLuxuryCrystalLayer{display:none!important}.lcfx-ripple{display:none!important}body.lcfx-step-motion .step-view.lcfx-step-enter{animation:none!important}body.lcfx-sparkle .lcfx-card-sparkle{animation:none!important;opacity:.45}}
 @media(max-width:600px){#luckyLuxuryCrystalLayer::before{filter:blur(18px)}body.lcfx-aurora #luckyLuxuryCrystalLayer{opacity:.82}.lcfx-ripple{width:10px;height:10px}}
-
 .lcfx-button-glint{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:2}.lcfx-button-glint::before{content:"";position:absolute;top:-35%;bottom:-35%;left:-45%;width:38%;transform:skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.56),rgba(255,255,255,.12),transparent);animation:lcfx-button-glint .62s ease-out forwards}
 @keyframes lcfx-button-glint{to{left:125%}}
 @media(prefers-reduced-motion:reduce){.lcfx-button-glint{display:none!important}}
