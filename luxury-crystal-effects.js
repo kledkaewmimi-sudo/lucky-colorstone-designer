@@ -1,10 +1,10 @@
 /* UAT Luxury Crystal runtime — isolated, mobile-first effects. */
-const SETTINGS_VERSION=7;
-const DEFAULTS={version:SETTINGS_VERSION,enabled:true,aurora:true,luckyAura:true,sparkle:true,selectedGlow:true,touchRipple:true,buttonShine:true,stepMotion:false};
-const CLASS_MAP={aurora:"lcfx-aurora",luckyAura:"lcfx-lucky-aura",sparkle:"lcfx-sparkle",selectedGlow:"lcfx-selected-glow",buttonShine:"lcfx-button-shine",stepMotion:"lcfx-step-motion"};
+const SETTINGS_VERSION=8;
+const DEFAULTS={version:SETTINGS_VERSION,enabled:true,aurora:true,luckyAura:true,sparkle:true,selectedGlow:true,touchRipple:true,buttonShine:true};
+const CLASS_MAP={aurora:"lcfx-aurora",luckyAura:"lcfx-lucky-aura",sparkle:"lcfx-sparkle",selectedGlow:"lcfx-selected-glow",buttonShine:"lcfx-button-shine"};
 const REDUCED=window.matchMedia("(prefers-reduced-motion: reduce)");
 const CARD_SELECTOR=".stone-card,[data-stone-id],[data-charm-id],[data-spacer-id]";
-let config={...DEFAULTS},cardObserver=null,cardMutationObserver=null,stepMutationObserver=null,refreshQueued=false;
+let config={...DEFAULTS},cardObserver=null,cardMutationObserver=null,refreshQueued=false;
 const motionAllowed=()=>!REDUCED.matches&&!document.hidden;
 function syncClasses(){
  const enabled=!!config.enabled;
@@ -33,8 +33,8 @@ function queueCardSync(){
  requestAnimationFrame(()=>{refreshQueued=false;syncCards();});
 }
 function setupObservers(){
- cardMutationObserver?.disconnect();stepMutationObserver?.disconnect();cardObserver?.disconnect();
- cardMutationObserver=null;stepMutationObserver=null;cardObserver=null;
+ cardMutationObserver?.disconnect();cardObserver?.disconnect();
+ cardMutationObserver=null;cardObserver=null;
  if(!config.enabled)return;
  if(config.sparkle){
   if("IntersectionObserver" in window)cardObserver=new IntersectionObserver(entries=>entries.forEach(entry=>entry.target.classList.toggle("lcfx-in-view",entry.isIntersecting)),{threshold:.05});
@@ -46,16 +46,6 @@ function setupObservers(){
    });
    cardMutationObserver.observe(root,{childList:true,subtree:true});
   }
- }
- if(config.stepMotion&&"MutationObserver" in window){
-  stepMutationObserver=new MutationObserver(records=>records.forEach(record=>{
-   const step=record.target;
-   if(!step.classList.contains("active")){step.dataset.lcfxWasActive="";step.classList.remove("lcfx-step-enter");return;}
-   if(step.dataset.lcfxWasActive!=="1"&&motionAllowed()){
-    step.dataset.lcfxWasActive="1";step.classList.add("lcfx-step-enter");
-   }
-  }));
-  document.querySelectorAll(".step-view").forEach(step=>stepMutationObserver.observe(step,{attributes:true,attributeFilter:["class"]}));
  }
 }
 function apply(){
