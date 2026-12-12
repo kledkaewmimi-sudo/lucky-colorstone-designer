@@ -1,0 +1,36 @@
+/* Isolated Step 3 snowfall only. No other visual effects are included. */
+#luckySnowfallLayer {
+  position: fixed;
+  inset: 105px 0 92px;
+  z-index: 35;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  opacity: 0;
+  visibility: hidden;
+}
+body.snowfall-step3-active #luckySnowfallLayer {
+  opacity: 1;
+  visibility: visible;
+}
+#luckySnowfallLayer .lc-snow-particle {
+  position: absolute;
+  top: -32px;
+  left: var(--snow-x);
+  color: rgba(255,255,255,.94);
+  font-size: var(--snow-size);
+  line-height: 1;
+  text-shadow: 0 0 8px rgba(255,255,255,.9), 0 0 16px rgba(205,190,255,.5);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: lc-snow-fall var(--snow-duration) linear var(--snow-delay) infinite;
+}
+@keyframes lc-snow-fall {
+  0% { transform: translate3d(0,-4vh,0) rotate(0deg); opacity: 0; }
+  8% { opacity: var(--snow-opacity); }
+  88% { opacity: var(--snow-opacity); }
+  100% { transform: translate3d(var(--snow-drift),110vh,0) rotate(220deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #luckySnowfallLayer { display: none !important; }
+}
