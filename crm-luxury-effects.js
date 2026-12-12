@@ -7,7 +7,8 @@ async function read(){const r=await fetch("/api/settings",{cache:"no-store"});if
 async function save(){const status=$("lcfxAdminStatus");status.textContent="กำลังบันทึก...";
  try{const current=await read();const next={...current,luxuryCrystalEffects:settings};const r=await fetch("/api/settings/save",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(next)});if(!r.ok)throw new Error("บันทึกไม่สำเร็จ");localStorage.setItem("lucky_colorstone_settings",JSON.stringify(await r.json()));window.dispatchEvent(new Event("storage_sync"));status.textContent="บันทึกแล้ว · UAT";}catch(e){status.textContent=e.message||"บันทึกไม่สำเร็จ";}}
 function render(){
- const host=$("tabSettings");if(!host||$("lcfxAdminPanel"))return;
+ const host=$("tabSettings");if(!host)return;
+ if($("lcfxAdminPanel")){const panel=$("lcfxAdminPanel");const master=$("lcfxEnabled");if(master)master.checked=!!settings.enabled;panel.querySelectorAll("[data-lcfx]").forEach(input=>input.checked=!!settings[input.dataset.lcfx]);return;}
  const panel=document.createElement("section");panel.className="panel card-panel lcfx-admin-panel";panel.id="lcfxAdminPanel";
  panel.innerHTML='<div class="panel-header"><h4>Luxury Crystal Effects</h4><span class="brand-badge">UAT Preview</span></div><div class="panel-body"><p class="lcfx-admin-intro">เปิด/ปิดเอฟเฟกต์แสงได้โดยไม่เปลี่ยน Background หรือรูปภาพสินค้าเดิม ค่าเริ่มต้นทั้งหมดปิดอยู่</p><label class="lcfx-admin-row"><span><strong>Master Switch</strong><small>เปิดหรือปิดเอฟเฟกต์ทั้งหมด</small></span><input id="lcfxEnabled" type="checkbox"></label><div class="lcfx-admin-grid">'+OPTIONS.map(([key,title,desc])=>'<label class="lcfx-admin-row"><span><strong>'+title+'</strong><small>'+desc+'</small></span><input type="checkbox" data-lcfx="'+key+'"></label>').join("")+'</div><div class="lcfx-admin-actions"><button class="btn btn-primary" id="lcfxSave" type="button">Save Effects</button><button class="btn btn-outline" id="lcfxOff" type="button">Emergency Off</button><button class="btn btn-outline" id="lcfxReset" type="button">Restore Defaults</button></div><p class="lcfx-admin-status" id="lcfxAdminStatus" role="status">ยังไม่ได้เปลี่ยนการตั้งค่า</p></div>';
  const anchor=host.querySelector(".settings-card-container");(anchor||host).appendChild(panel);
@@ -25,3 +26,4 @@ async function init(){
  render();
 }
 document.addEventListener("DOMContentLoaded",init,{once:true});
+window.addEventListener("crm:authenticated",init);
