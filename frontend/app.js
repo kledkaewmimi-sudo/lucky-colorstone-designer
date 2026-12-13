@@ -1,4 +1,5 @@
 import { getStep3OnboardingController } from './lumi/onboarding/step3-onboarding-smooth.js';
+import { createBracelet3DEngine } from './bracelet-3d-engine.js';
 import { STONES, CATEGORIES, CHARM_CATALOG, CHARM_PLACEHOLDER_IMAGE, refreshCatalog, refreshCharmCatalog, refreshSpacerCatalog, refreshCatalogLayoutOrder, getLegacyCharmCatalog, getSharedSpacerCatalog, seedCatalogFromBundledFiles, CHARM_RECORDS, adaptNormalizedCharmCatalogToLegacy, getSharedSettings, addSharedOrder, getSharedOrders, getStonePriceForSize, applyCatalogLayoutOrder, withCatalogImageVersion, getComponentTypeLabel, getCatalogAvailabilityState, getCatalogSizeAvailabilityState, getCatalogSizeStockQty, normalizeStockBySize, normalizeOutOfStockDisplayMode, normalizeLandingBraceletCount, LANDING_BRACELET_COUNT_FALLBACK } from './data.js';
 import { BERYL_STONE_ID, getBerylVisualImage, getSequentialStoneVisualImage, getSequentialStoneVisualImages } from './beryl-visuals.js';
 import { createBerylCatalogPreview, createBerylCatalogPreviewController, createMultiImageCatalogPreview, createMultiImageCatalogPreviewController, waitForBerylCatalogPreviewReady, waitForMultiImageCatalogPreviewReady } from './beryl-catalog-preview.js';
@@ -258,6 +259,120 @@ let deferredLoginQaActivationAttempted = false;
 let deleteMutationSequence = 0;
 const handledDeleteEvents = new WeakSet();
 const deleteDebugEvents = [];
+
+// Optional Step 3 3D viewer. The resolved 2D layout remains the single source of truth.
+let bracelet3DEngine = null;
+let bracelet3DLoadPromise = null;
+let bracelet3DMode = '2d';
+let bracelet3DPointer = null;
+function getStep3ResolvedLayoutFor3D() {
+  return createCurrentBraceletResolvedLayout();
+}
+async function setStep3BraceletView(mode) {
+  const nextMode = mode === '3d' ? '3d' : '2d';
+  const canvas = document.querySelector('#stepView3 .canvas-container');
+  const viewport = document.getElementById('bracelet3DViewport');
+  const svg = DOM.braceletSvg;
+  const btn2d = document.getElementById('btnBraceletView2D');
+  const btn3d = document.getElementById('btnBraceletView3D');
+  if (!canvas || !viewport || !svg) return;
+  if (nextMode === '2d') {
+    bracelet3DMode = '2d';
+    canvas.classList.remove('is-3d');
+    viewport.hidden = true;
+    svg.hidden = false;
+    if (bracelet3DEngine) {
+      bracelet3DEngine.dispose();
+      bracelet3DEngine = null;
+    }
+    btn2d?.classList.add('is-active');
+    btn3d?.classList.remove('is-active');
+    btn2d?.setAttribute('aria-pressed', 'true');
+    btn3d?.setAttribute('aria-pressed', 'false');
+    return;
+  }
+  bracelet3DMode = '3d';
+  canvas.classList.add('is-3d');
+  svg.hidden = true;
+  viewport.hidden = false;
+  btn2d?.classList.remove('is-active');
+  btn3d?.classList.add('is-active');
+  btn2d?.setAttribute('aria-pressed', 'false');
+  btn3d?.setAttribute('aria-pressed', 'true');
+  try {
+    if (!bracelet3DEngine) {
+      if (!bracelet3DLoadPromise) {
+        bracelet3DLoadPromise = import('./bracelet-3d-engine.js')
+          .then(({ createBracelet3DEngine: createEngine }) => createEngine);
+      }
+      const createEngine = await bracelet3DLoadPromise;
+      if (bracelet3DMode !== '3d') return;
+      bracelet3DEngine = await createEngine(viewport, getStep3ResolvedLayoutFor3D(), { backgroundColor: 0xfaf8f4 });
+    } else {
+      bracelet3DEngine.setLayout(getStep3ResolvedLayoutFor3D());
+    }
+    if (bracelet3DMode !== '3d') {
+      bracelet3DEngine?.dispose();
+      bracelet3DEngine = null;
+    }
+  } catch (error) {
+    console.error('[Step3 3D] Viewer initialization failed; restoring 2D.', error);
+    bracelet3DEngine?.dispose();
+    bracelet3DEngine = null;
+    bracelet3DMode = '2d';
+    canvas.classList.remove('is-3d');
+    viewport.hidden = true;
+    svg.hidden = false;
+    btn2d?.classList.add('is-active');
+    btn3d?.classList.remove('is-active');
+    btn2d?.setAttribute('aria-pressed', 'true');
+    btn3d?.setAttribute('aria-pressed', 'false');
+    showToast('ไม่สามารถเปิดมุมมอง 3D ได้ กลับไปใช้ 2D แทน');
+  }
+}
+function syncStep3Bracelet3DLayout(layout) {
+  if (bracelet3DMode === '3d' && bracelet3DEngine && layout) {
+    bracelet3DEngine.setLayout(layout);
+  }
+}
+function setupStep3Bracelet3DControls() {
+  document.getElementById('btnBraceletView2D')?.addEventListener('click', () => void setStep3BraceletView('2d'));
+  document.getElementById('btnBraceletView3D')?.addEventListener('click', () => void setStep3BraceletView('3d'));
+  document.getElementById('btnBracelet3DReset')?.addEventListener('click', () => bracelet3DEngine?.resetView());
+  document.getElementById('btnBracelet3DAutoRotate')?.addEventListener('click', (event) => {
+    const enabled = event.currentTarget.getAttribute('aria-pressed') !== 'true';
+    event.currentTarget.setAttribute('aria-pressed', String(enabled));
+    event.currentTarget.classList.toggle('is-active', enabled);
+    bracelet3DEngine?.setAutoRotate(enabled);
+  });
+  const viewport = document.getElementById('bracelet3DViewport');
+  if (!viewport) return;
+  viewport.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    bracelet3DPointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    viewport.setPointerCapture?.(event.pointerId);
+    bracelet3DEngine?.setAutoRotate(false);
+    const auto = document.getElementById('btnBracelet3DAutoRotate');
+    auto?.setAttribute('aria-pressed', 'false');
+    auto?.classList.remove('is-active');
+  });
+  viewport.addEventListener('pointermove', (event) => {
+    if (!bracelet3DPointer || bracelet3DPointer.id !== event.pointerId) return;
+    const dx = event.clientX - bracelet3DPointer.x;
+    const dy = event.clientY - bracelet3DPointer.y;
+    bracelet3DPointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    bracelet3DEngine?.rotateBy(-dx * 0.009, -dy * 0.009);
+  });
+  const release = (event) => {
+    if (bracelet3DPointer?.id === event.pointerId) bracelet3DPointer = null;
+  };
+  viewport.addEventListener('pointerup', release);
+  viewport.addEventListener('pointercancel', release);
+  window.addEventListener('pagehide', () => {
+    bracelet3DEngine?.dispose();
+    bracelet3DEngine = null;
+  }, { once: true });
+}
 
 // ==========================================
 // 2. DOM Elements Selection
@@ -8940,6 +9055,7 @@ function bindUndoHistoryCapture() {
 }
 
 function setupDesignerEvents() {
+  setupStep3Bracelet3DControls();
   setupStep3StickyLayer();
   setupStep3StickyDebugOverlay();
 
@@ -11905,6 +12021,7 @@ function renderStep3(options = {}) {
   
   // Render SVG loop and catalog
   renderBraceletCanvas(resolvedLayout);
+  syncStep3Bracelet3DLayout(resolvedLayout);
   markStep2ToStep3Timing('T4_bracelet_render_complete');
   if (withCatalog) renderCatalogGrid();
   if (withCharmSection) renderActiveCharmSpacerSection();
