@@ -208,13 +208,15 @@ export function getCatalogAvailabilityState(item) {
 export const ASSET_VERSION = "20260804-blue-diamond-ball-normalized";
 
 function isLocalCatalogAssetUrl(imageUrl = "") {
-  const value = String(imageUrl || "").trim();
+  const rawImageUrl = typeof imageUrl === "string" ? imageUrl : (imageUrl?.primary || imageUrl?.url || imageUrl?.src || "");
+  const value = String(rawImageUrl || "").trim();
   if (!value) return false;
   if (/^(data|blob|https?):/i.test(value) || value.startsWith("//")) return false;
   return value.startsWith("assets/") || value.startsWith("/assets/") || value.includes("/assets/");
 }
 
 function getCatalogImageVersion(item = {}) {
+  if (item?.id === "princess_crown") return "princess-crown-20261213-v2";
   return String(
     item?.imageVersion ||
     item?.assetVersion ||
