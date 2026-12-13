@@ -47,6 +47,12 @@ function makeGemMaterial(THREE, component, textureLoader) {
       material.color.set(0xb6a2c7);
     });
     texture.colorSpace = THREE.SRGBColorSpace;
+    // Catalog photos are standardized with the gemstone filling about 76% of
+    // the square canvas. Crop away the white studio margin before mapping it
+    // onto the spherical bead so the background does not become part of the gem.
+    const cropScale = 1 / 0.76;
+    texture.repeat.set(cropScale, cropScale);
+    texture.offset.set((1 - cropScale) / 2, (1 - cropScale) / 2);
     material.map = texture;
   } else {
     material.color.set(0xb6a2c7);
@@ -102,7 +108,10 @@ function buildBraceletGroup(THREE, layout, textureLoader) {
     let geometry;
     let material;
     if (type === 'spacer') {
+      // The bracelet sits in the XY plane and the camera looks along Z.
+      // Rotate the cylinder so its flat face is visible from the front.
       geometry = new THREE.CylinderGeometry(radiusMm * 0.72, radiusMm * 0.72, Math.max(0.7, Number(component.thicknessMm || 1.2)), 20);
+      geometry.rotateX(Math.PI / 2);
       material = makeSpacerMaterial(THREE, component);
     } else if (type === 'charm') {
       const charmWidth = Math.max(3, Number(component.pendantBodyWidthMm || component.renderWidthMm || diameterMm));
@@ -123,9 +132,15 @@ function buildBraceletGroup(THREE, layout, textureLoader) {
       material = makeGemMaterial(THREE, component, textureLoader);
     }
     const bead = new THREE.Mesh(geometry, material);
-    const radialOffset = type === 'charm' ? -Math.max(0, Number(component.pendantBodyHeightMm || component.renderHeightMm || diameterMm)) * 0.42 : 0;
-    bead.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius + radialOffset, type === 'charm' ? 0.15 : 0);
-    bead.rotation.z = angle + Math.PI / 2;
+    const charmHeight = type === 'charm'
+      ? Math.max(diameterMm, Number(component.pendantBodyHeightMm || component.renderHeightMm || diameterMm * 1.3))
+      : 0;
+    // Hang each charm radially outward from its own point on the bracelet,
+    // rather than shifting every charm toward the global bottom of the scene.
+    const radialOffset = type === 'charm' ? charmHeight * 0.42 : 0;
+    const radialDistance = radius + radialOffset;
+    bead.position.set(Math.cos(angle) * radialDistance, Math.sin(angle) * radialDistance, type === 'charm' ? 0.15 : 0);
+    bead.rotation.z = type === 'charm' ? angle - Math.PI / 2 : angle + Math.PI / 2;
     bead.userData.componentId = String(component.uniqueId || component.id || node.index);
     bead.userData.componentType = type;
     bead.userData.catalogImage = getComponentImage(component);
