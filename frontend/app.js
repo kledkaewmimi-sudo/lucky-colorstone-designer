@@ -309,7 +309,13 @@ async function setStep3BraceletView(mode) {
       }
       const createEngine = await bracelet3DLoadPromise;
       if (bracelet3DMode !== '3d') return;
-      bracelet3DEngine = await createEngine(viewport, getStep3ResolvedLayoutFor3D(), { backgroundColor: 0xfaf8f4 });
+      const initialLayout = getStep3ResolvedLayoutFor3D();
+      bracelet3DEngine = await createEngine(viewport, initialLayout, { backgroundColor: 0xfaf8f4 });
+      // Step 3 can change while the lazy Three.js module is downloading.
+      // Re-read the canonical layout after initialization to avoid a stale first frame.
+      if (bracelet3DMode === '3d' && bracelet3DEngine) {
+        bracelet3DEngine.setLayout(getStep3ResolvedLayoutFor3D());
+      }
     } else {
       bracelet3DEngine.setLayout(getStep3ResolvedLayoutFor3D());
     }
