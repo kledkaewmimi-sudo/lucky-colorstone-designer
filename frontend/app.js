@@ -10173,6 +10173,7 @@ function createBraceletComponentList(source = State) {
         braceletPackingMm: sizeMetadata.braceletPackingMm,
         renderSizeMm,
         renderShape: stoneData?.renderShape || 'round',
+        color: stoneData?.color || '',
         visualVariantIndex,
         visualVariants: Array.isArray(stoneData?.visualVariants) ? [...stoneData.visualVariants] : [],
         visualBounds: Array.isArray(stoneData?.visualBounds) ? stoneData.visualBounds.map((bounds) => ({ ...bounds })) : [],
