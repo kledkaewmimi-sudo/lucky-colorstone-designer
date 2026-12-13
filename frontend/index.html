@@ -508,8 +508,15 @@
               <span class="wrist-context-label" id="canvasWristContext">ข้อมือ 16.0 cm</span>
             </div>
 
+            <div class="bracelet-view-switch" role="group" aria-label="เลือกรูปแบบการแสดงกำไล">
+              <button class="bracelet-view-button is-active" id="btnBraceletView2D" type="button" aria-pressed="true">2D</button>
+              <button class="bracelet-view-button" id="btnBraceletView3D" type="button" aria-pressed="false">3D</button>
+            </div>
             <!-- Canvas Container -->
             <div class="canvas-container">
+              <div class="bracelet-3d-viewport" id="bracelet3DViewport" hidden aria-label="ลากเพื่อหมุนกำไลสามมิติ">
+                <span class="bracelet-3d-hint">ลากเพื่อหมุนดูได้ทุกมุม</span>
+              </div>
               <svg width="250" height="250" viewBox="0 0 250 250" id="braceletSvg">
                 <!-- SVG content rendered dynamically -->
               </svg>
