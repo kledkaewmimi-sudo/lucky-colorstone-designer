@@ -122,24 +122,73 @@ function buildBraceletGroup(THREE, layout, textureLoader) {
     } else if (type === 'charm') {
       const charmWidth = Math.max(3, Number(component.pendantBodyWidthMm || component.renderWidthMm || diameterMm));
       const charmHeight = Math.max(charmWidth, Number(component.pendantBodyHeightMm || component.renderHeightMm || charmWidth * 1.3));
-      geometry = new THREE.PlaneGeometry(charmWidth, charmHeight);
+      const charmDepth = Math.max(1.15, Math.min(2.4, charmWidth * 0.085));
+      const halfW = charmWidth / 2;
+      const halfH = charmHeight / 2;
+      const corner = Math.min(charmWidth * 0.22, charmHeight * 0.14, 3.2);
+      const silhouette = new THREE.Shape();
+      silhouette.moveTo(-halfW + corner, -halfH);
+      silhouette.lineTo(halfW - corner, -halfH);
+      silhouette.quadraticCurveTo(halfW, -halfH, halfW, -halfH + corner);
+      silhouette.lineTo(halfW, halfH - corner);
+      silhouette.quadraticCurveTo(halfW, halfH, halfW - corner, halfH);
+      silhouette.lineTo(-halfW + corner, halfH);
+      silhouette.quadraticCurveTo(-halfW, halfH, -halfW, halfH - corner);
+      silhouette.lineTo(-halfW, -halfH + corner);
+      silhouette.quadraticCurveTo(-halfW, -halfH, -halfW + corner, -halfH);
+      geometry = new THREE.ExtrudeGeometry(silhouette, {
+        depth: charmDepth,
+        bevelEnabled: true,
+        bevelSegments: 3,
+        steps: 1,
+        bevelSize: Math.min(0.48, charmDepth * 0.28),
+        bevelThickness: Math.min(0.42, charmDepth * 0.24),
+        curveSegments: 12
+      });
+      geometry.translate(0, 0, -charmDepth / 2);
+      const metalColor = /^#?[0-9a-f]{6}$/i.test(String(component.metalColor || component.color || ''))
+        ? Number.parseInt(String(component.metalColor || component.color).replace('#', ''), 16)
+        : 0xc9a45b;
+      material = new THREE.MeshPhysicalMaterial({
+        color: metalColor,
+        metalness: 0.88,
+        roughness: 0.25,
+        clearcoat: 0.72,
+        clearcoatRoughness: 0.18
+      });
       const imageUrl = getComponentImage(component);
-      material = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, alphaTest: 0.025, side: THREE.DoubleSide, depthWrite: false });
       if (imageUrl) {
+        const faceMaterial = new THREE.MeshBasicMaterial({
+          color: 0xffffff,
+          transparent: true,
+          alphaTest: 0.025,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -1
+        });
         const texture = textureLoader.load(imageUrl, () => {
-          if (material.userData?.luckyDisposed) {
+          if (faceMaterial.userData?.luckyDisposed) {
             texture.dispose();
             return;
           }
           texture.colorSpace = THREE.SRGBColorSpace;
-          material.needsUpdate = true;
+          faceMaterial.needsUpdate = true;
         }, undefined, () => {
-          if (!material.userData?.luckyDisposed) material.color.set(0xd8c8e5);
+          if (!faceMaterial.userData?.luckyDisposed) faceMaterial.color.set(0xd8c8e5);
         });
         texture.colorSpace = THREE.SRGBColorSpace;
-        material.map = texture;
-      } else {
-        material.color.set(0xd8c8e5);
+        faceMaterial.map = texture;
+        const faceOffset = charmDepth / 2 + 0.035;
+        const frontFace = new THREE.Mesh(new THREE.PlaneGeometry(charmWidth, charmHeight), faceMaterial);
+        frontFace.position.z = faceOffset;
+        const backMaterial = faceMaterial.clone();
+        backMaterial.map = texture;
+        const backFace = new THREE.Mesh(new THREE.PlaneGeometry(charmWidth, charmHeight), backMaterial);
+        backFace.position.z = -faceOffset;
+        backFace.rotation.y = Math.PI;
+        // Keep both faces visually consistent when the visitor rotates the charm.
+        geometry.userData.luckyCharmFaces = [frontFace, backFace];
       }
     } else {
       geometry = makeBeadGeometry(THREE, component);
@@ -147,6 +196,9 @@ function buildBraceletGroup(THREE, layout, textureLoader) {
       material = makeGemMaterial(THREE, component, textureLoader);
     }
     const bead = new THREE.Mesh(geometry, material);
+    if (type === 'charm' && Array.isArray(geometry.userData?.luckyCharmFaces)) {
+      geometry.userData.luckyCharmFaces.forEach((face) => bead.add(face));
+    }
     const charmHeight = type === 'charm'
       ? Math.max(diameterMm, Number(component.pendantBodyHeightMm || component.renderHeightMm || diameterMm * 1.3))
       : 0;
@@ -255,7 +307,9 @@ export async function createBracelet3DEngine(container, initialLayout, options =
     layoutSignature = nextSignature;
     const circumference = Number(layout?.summary?.loopCircumferenceMm) || Number(layout?.summary?.braceletLengthMm) || 180;
     const extent = Math.max(1, circumference / (Math.PI * 2));
-    distance = Math.max(82, extent * 3.35);
+    // Match the 2D SVG's visual footprint inside the same 240px mobile canvas.
+    // The earlier camera distance made the 3D loop noticeably larger than its 2D counterpart.
+    distance = Math.max(120, extent * 4.9);
     updateCamera();
   };
   const stopAutoRotate = () => {
