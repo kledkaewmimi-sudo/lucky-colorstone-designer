@@ -6020,7 +6020,7 @@ function renderLumiStep3Entry() {
   entry.classList.add('lumi-center-entry');
   entry.setAttribute('aria-label', 'ให้น้อง Lucky ช่วยเลือกกำไล');
   const image = entry.querySelector('img');
-  if (image) image.src = '/assets/lucky/mascot/lucky_03.webp';
+  if (image) image.src = 'https://lucky-colorstone-designer-n3r47vh1j-lucky-colorstone.vercel.app/assets/lucky/mascot/lucky_christmas_2026.webp';
 }
 function ensureStep3WarningElement() {
   let warningEl = document.getElementById('step3NextWarning');
