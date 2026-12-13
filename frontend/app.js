@@ -3576,7 +3576,7 @@ async function startAutoAuthEntryForCustomization({ keepStep1Visible = false, ma
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'X-LC-Auth-Entry': AUTO_AUTH_ENTRY_HEADER
+        [AUTO_AUTH_ENTRY_REQUEST_HEADER]: AUTO_AUTH_ENTRY_HEADER
       },
       credentials: 'same-origin',
       body: JSON.stringify({ handoffToken: initialHandoff.token, tabSessionId })
@@ -3671,7 +3671,7 @@ async function handleAutoAuthEntryReturn() {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'X-LC-Auth-Entry': AUTO_AUTH_ENTRY_HEADER
+        [AUTO_AUTH_ENTRY_REQUEST_HEADER]: AUTO_AUTH_ENTRY_HEADER
       },
       credentials: 'same-origin',
       body: JSON.stringify({
@@ -5388,7 +5388,7 @@ async function verifyExplicitLineIdentity() {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'X-LC-Auth-Entry': AUTO_AUTH_ENTRY_HEADER
+        [AUTO_AUTH_ENTRY_REQUEST_HEADER]: AUTO_AUTH_ENTRY_HEADER
       },
       credentials: 'same-origin',
       body: JSON.stringify({ idToken })
