@@ -10148,10 +10148,15 @@ function createBraceletComponentList(source = State) {
       }
       const visualVariantIndex = irregularVariantIndex
         ?? (sequentialVisualImage ? sequentialOccurrenceIndex % sequentialVisualImages.length : null);
+      // Use the selected per-bead visual variant when available; otherwise
+      // fall back to the exact catalog product image so every real stone has
+      // its own photographic texture in the 3D preview.
       const visualImage = sequentialVisualImage
         || (visualVariantIndex !== null
           ? (Array.isArray(stoneData?.visualVariants) ? stoneData.visualVariants[visualVariantIndex] || '' : '')
-          : '');
+          : '')
+        || stoneData?.image
+        || '';
       const packingSizeMm = getStonePackingLengthMm(stoneData, item.size);
       const renderSizeMm = getStoneRenderSizeMm(stoneData, item.size);
       const sizeMetadata = getStoneSizeMetadata(stoneData, item.size);
