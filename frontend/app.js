@@ -80,7 +80,7 @@ const FORCE_STEP3_CATEGORY_HINT = urlParams.has('showStep3Hint1') || urlParams.g
 const FORCE_STEP3_INFO_HINT = urlParams.has('showStep3InfoHint') || urlParams.get('showStep3InfoHint') === '1';
 // Production keeps the approved UAT customer runtime while retaining production
 // integration identities and live transaction/analytics behavior.
-const APP_ENV = 'production';
+const APP_ENV = IS_UAT_HOST ? 'uat' : 'production';
 const IS_UAT_MODE = APP_ENV === 'uat';
 // Every UAT-only diagnostic below evaluates to false in production, so the UAT debug
 // panels can never activate on the live site. They are kept so the shared customer
@@ -3186,7 +3186,8 @@ function openManualLineEntryFromUserAction() {
 // consumes the browser/tab-bound session and design handoff before Step 2.
 const AUTO_AUTH_ENTRY_PATH = '/line-auth-entry';
 const AUTO_AUTH_ENTRY_HEADER = '1';
-const AUTO_AUTH_ENTRY_PENDING_KEY = 'lucky_prod_line_auth_entry_pending';
+const AUTO_AUTH_ENTRY_REQUEST_HEADER = IS_UAT_MODE ? 'X-UAT-Auth-Entry' : 'X-LC-Auth-Entry';
+const AUTO_AUTH_ENTRY_PENDING_KEY = IS_UAT_MODE ? 'lucky_uat_line_auth_entry_pending' : 'lucky_prod_line_auth_entry_pending';
 let autoAuthEntryFailure = '';
 
 function createClientOpaqueId() {
@@ -3240,7 +3241,7 @@ async function recoverPendingAutoAuthEntry() {
   try {
     const response = await fetch('/api/auth-entry/sessions/pending', {
       method: 'GET',
-      headers: { 'X-LC-Auth-Entry': AUTO_AUTH_ENTRY_HEADER },
+      headers: { [AUTO_AUTH_ENTRY_REQUEST_HEADER]: AUTO_AUTH_ENTRY_HEADER },
       credentials: 'same-origin',
       cache: 'no-store'
     });
@@ -3436,14 +3437,16 @@ async function startAutomaticPlanB(reason = 'AUTO_LOGIN_FAILED') {
 
 function canUseAutoAuthEntryForCustomization() {
   if (urlParams.get('explicit_login') === '1') return false;
-  return !IS_UAT_HOST
-    && APP_ENV === 'production'
-    && requiresLineLoginForCustomization()
+  const eligibleBrowser = requiresLineLoginForCustomization()
     && !isLiffInClient()
     && !detectBrowserContext(window.navigator.userAgent || '').isInstagram
     && isLikelyMobileBrowser()
     && !isLineIdentityAvailable()
     && !getRequestedOrderId();
+  // UAT uses its isolated handoff/session endpoints and the X-UAT-Auth-Entry
+  // contract. Production keeps its existing production-only auth-entry gate.
+  if (IS_UAT_MODE) return eligibleBrowser;
+  return !IS_UAT_HOST && APP_ENV === 'production' && eligibleBrowser;
 }
 
 function createInitialHandoffDesignSnapshot() {
