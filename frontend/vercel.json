@@ -32,6 +32,26 @@
     },
     {
       "src": "/api/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "uat.customize.luckycolorstone.com"
+        }
+      ],
+      "dest": "https://lucky-colorstone-uat.onrender.com/api/$1"
+    },
+    {
+      "src": "/api/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "lucky-colorstone-uat-git-feature-intera-b8140e-lucky-colorstone.vercel.app"
+        }
+      ],
+      "dest": "https://lucky-colorstone-uat.onrender.com/api/$1"
+    },
+    {
+      "src": "/api/(.*)",
       "dest": "https://lucky-colorstone-designer.onrender.com/api/$1"
     },
     {
