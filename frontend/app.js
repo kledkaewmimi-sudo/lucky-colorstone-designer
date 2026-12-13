@@ -4647,16 +4647,32 @@ async function startLineBootstrapWithQuietRecovery() {
 }
 
 async function loadProductionLiffConfiguration() {
-  const fallback = resolveLiffEnvironmentConfig({ environment: 'production', liffId: LIFF_ID });
+  const isUatHost = window.location.hostname === 'uat.customize.luckycolorstone.com'
+    || window.location.hostname.endsWith('.lucky-colorstone.vercel.app')
+    || window.location.hostname.includes('lucky-colorstone-uat');
   try {
     const response = await fetch('/api/liff-config', { cache: 'no-store' });
-    const payload = response.ok ? await response.json() : null;
-    const resolved = resolveLiffEnvironmentConfig({ environment: 'production', liffId: payload?.liffId || LIFF_ID });
+    if (!response.ok) throw new Error('LIFF_CONFIG_HTTP_' + response.status);
+    const payload = await response.json();
+    const environment = payload?.environment === 'uat' ? 'uat' : 'production';
+    const resolved = resolveLiffEnvironmentConfig({ environment, liffId: payload?.liffId });
     LIFF_ID = resolved.liffId;
     liffConfigurationReason = resolved.reason;
-  } catch {
-    LIFF_ID = fallback.liffId;
-    liffConfigurationReason = fallback.reason;
+  } catch (error) {
+    // Never silently fall back to the Production LIFF channel on a UAT host:
+    // LINE rejects the Preview callback URL when it belongs to another endpoint.
+    if (isUatHost) {
+      LIFF_ID = '';
+      liffConfigurationReason = 'UAT_LIFF_CONFIG_UNAVAILABLE';
+    } else {
+      const fallback = resolveLiffEnvironmentConfig({ environment: 'production', liffId: LIFF_ID });
+      LIFF_ID = fallback.liffId;
+      liffConfigurationReason = fallback.reason;
+    }
+    console.warn('[liff-config] Unable to load environment-specific LIFF config.', {
+      reason: liffConfigurationReason,
+      error: String(error?.message || error)
+    });
   }
 }
 
