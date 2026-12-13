@@ -98,16 +98,33 @@ function buildBraceletGroup(THREE, layout, textureLoader) {
         ? Math.max(1.2, Number(component.renderSizeMm || component.displaySizeMm || 2))
         : getStoneDiameter(component, node);
     const radiusMm = Math.max(0.55, diameterMm / 2);
-    const geometry = type === 'spacer'
-      ? new THREE.CylinderGeometry(radiusMm * 0.72, radiusMm * 0.72, Math.max(0.7, Number(component.thicknessMm || 1.2)), 20)
-      : makeBeadGeometry(THREE, component);
-    if (type !== 'spacer') geometry.scale(diameterMm, diameterMm, diameterMm);
-    const material = type === 'spacer'
-      ? makeSpacerMaterial(THREE, component)
-      : makeGemMaterial(THREE, component, textureLoader);
-    const bead = new THREE.Mesh(geometry, material);
     const angle = Number(node.centerAngle) || 0;
-    bead.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius, 0);
+    let geometry;
+    let material;
+    if (type === 'spacer') {
+      geometry = new THREE.CylinderGeometry(radiusMm * 0.72, radiusMm * 0.72, Math.max(0.7, Number(component.thicknessMm || 1.2)), 20);
+      material = makeSpacerMaterial(THREE, component);
+    } else if (type === 'charm') {
+      const charmWidth = Math.max(3, Number(component.pendantBodyWidthMm || component.renderWidthMm || diameterMm));
+      const charmHeight = Math.max(charmWidth, Number(component.pendantBodyHeightMm || component.renderHeightMm || charmWidth * 1.3));
+      geometry = new THREE.PlaneGeometry(charmWidth, charmHeight);
+      const imageUrl = getComponentImage(component);
+      material = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, alphaTest: 0.025, side: THREE.DoubleSide, depthWrite: false });
+      if (imageUrl) {
+        const texture = textureLoader.load(imageUrl, () => { texture.colorSpace = THREE.SRGBColorSpace; material.needsUpdate = true; }, undefined, () => { material.color.set(0xd8c8e5); });
+        texture.colorSpace = THREE.SRGBColorSpace;
+        material.map = texture;
+      } else {
+        material.color.set(0xd8c8e5);
+      }
+    } else {
+      geometry = makeBeadGeometry(THREE, component);
+      geometry.scale(diameterMm, diameterMm, diameterMm);
+      material = makeGemMaterial(THREE, component, textureLoader);
+    }
+    const bead = new THREE.Mesh(geometry, material);
+    const radialOffset = type === 'charm' ? -Math.max(0, Number(component.pendantBodyHeightMm || component.renderHeightMm || diameterMm)) * 0.42 : 0;
+    bead.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius + radialOffset, type === 'charm' ? 0.15 : 0);
     bead.rotation.z = angle + Math.PI / 2;
     bead.userData.componentId = String(component.uniqueId || component.id || node.index);
     bead.userData.componentType = type;
