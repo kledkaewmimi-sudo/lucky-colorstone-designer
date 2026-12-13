@@ -8341,3 +8341,16 @@ body:has(.lumi-shell){height:100%;overflow:hidden;overscroll-behavior:none}
   -webkit-tap-highlight-color: transparent;
 }
 
+
+
+/* Optional interactive 3D view: isolated from the existing SVG renderer. */
+.bracelet-view-switch{display:flex;gap:4px;align-self:center;margin:2px 0 4px;padding:3px;border:1px solid #e7dcef;border-radius:999px;background:#fffafc}
+.bracelet-view-button{min-width:56px;min-height:34px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#776887;font-size:12px;font-weight:800;cursor:pointer}
+.bracelet-view-button.is-active{background:#73539a;color:#fff;box-shadow:0 2px 8px rgba(91,63,128,.18)}
+.bracelet-3d-viewport{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;border-radius:22px;background:#faf8f4;touch-action:none;z-index:2}
+.bracelet-3d-viewport[hidden]{display:none}
+.bracelet-3d-viewport canvas{width:100%;height:100%;display:block}
+.bracelet-3d-hint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:3;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.82);color:#776887;font-size:10px;font-weight:700;white-space:nowrap;pointer-events:none}
+#stepView3 .canvas-container.is-3d .canvas-center-info,
+#stepView3 .canvas-container.is-3d .lumi-center-entry{display:none!important}
+@media(max-width:600px){.bracelet-view-button{min-height:40px;min-width:64px}.bracelet-3d-hint{bottom:6px;font-size:10px}}
