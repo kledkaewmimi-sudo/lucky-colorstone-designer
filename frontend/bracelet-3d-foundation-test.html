@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Lucky Colorstone — 3D Engine Foundation Test</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 20px; background: #f7f4ee; color: #29251f; font: 15px/1.5 system-ui, sans-serif; }
+    main { max-width: 760px; margin: 0 auto; }
+    #viewer { width: 100%; height: min(72vw, 480px); min-height: 300px; overflow: hidden; border-radius: 18px; background: #faf8f4; border: 1px solid #e6dfd3; }
+    .status { padding: 12px 0; color: #655d51; }
+    button { min-height: 44px; padding: 10px 16px; border: 0; border-radius: 12px; background: #302a24; color: white; font: inherit; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>3D Bracelet Foundation</h1>
+    <p>Isolated engine test. This page does not modify the live Step 3 designer.</p>
+    <div id="viewer" aria-label="3D bracelet preview"></div>
+    <p class="status" id="status" role="status">กำลังโหลด 3D Engine…</p>
+    <button id="rotate" type="button">หมุน 360° (ทดสอบ)</button>
+  </main>
+  <script type="module">
+    import { createBracelet3DEngine, isBracelet3DWebGLAvailable } from './bracelet-3d-engine.js';
+    const viewer = document.getElementById('viewer');
+    const status = document.getElementById('status');
+    const layout = {
+      summary: { loopCircumferenceMm: 180 },
+      nodes: Array.from({ length: 30 }, (_, index) => {
+        const angle = -Math.PI / 2 + (index / 30) * Math.PI * 2;
+        const isRose = index % 5 === 0;
+        return {
+          index, isPlaced: true, centerAngle: angle, sizeMm: index % 4 === 0 ? 2 : 4,
+          component: {
+            type: index % 7 === 0 ? 'spacer' : 'stone',
+            stoneId: isRose ? 'rose-quartz' : 'amethyst',
+            color: '#d2b16f',
+            renderSizeMm: index % 4 === 0 ? 2 : 4,
+            uniqueId: `test-${index}`
+          }
+        };
+      })
+    };
+    try {
+      const available = await isBracelet3DWebGLAvailable();
+      if (!available) throw new Error('อุปกรณ์นี้ไม่รองรับ WebGL');
+      const engine = await createBracelet3DEngine(viewer, layout);
+      status.textContent = 'โหลดสำเร็จ — สร้างกำไลตัวอย่าง 30 ชิ้นได้แล้ว';
+      document.getElementById('rotate').addEventListener('click', () => {
+        const start = performance.now();
+        const duration = 1600;
+        const animate = (now) => {
+          const progress = Math.min(1, (now - start) / duration);
+          engine.setHorizontalRotation(progress * Math.PI * 2);
+          if (progress < 1) requestAnimationFrame(animate);
+          else engine.setHorizontalRotation(0);
+        };
+        requestAnimationFrame(animate);
+      });
+      window.addEventListener('pagehide', () => engine.dispose(), { once: true });
+    } catch (error) {
+      status.textContent = `โหลดไม่สำเร็จ: ${error.message}`;
+      status.style.color = '#a33';
+    }
+  </script>
+</body>
+</html>
