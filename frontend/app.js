@@ -3437,15 +3437,15 @@ async function startAutomaticPlanB(reason = 'AUTO_LOGIN_FAILED') {
 
 function canUseAutoAuthEntryForCustomization() {
   if (urlParams.get('explicit_login') === '1') return false;
+  // Keep UAT on the previously used direct LIFF login path while the isolated
+  // server-side auth-entry flow is investigated. Production behavior is unchanged.
+  if (IS_UAT_MODE) return false;
   const eligibleBrowser = requiresLineLoginForCustomization()
     && !isLiffInClient()
     && !detectBrowserContext(window.navigator.userAgent || '').isInstagram
     && isLikelyMobileBrowser()
     && !isLineIdentityAvailable()
     && !getRequestedOrderId();
-  // UAT uses its isolated handoff/session endpoints and the X-UAT-Auth-Entry
-  // contract. Production keeps its existing production-only auth-entry gate.
-  if (IS_UAT_MODE) return eligibleBrowser;
   return !IS_UAT_HOST && APP_ENV === 'production' && eligibleBrowser;
 }
 
@@ -4920,7 +4920,7 @@ async function attemptStep1AuthorizationAndContinue({ explicitLogin = false } = 
 
   // A local LIFF profile is not proof of server verification. Force the
   // production auth-entry boundary for an external mobile identity.
-  if (!explicitLogin && requiresLineLoginForCustomization() && isLineIdentityAvailable()
+  if (!IS_UAT_MODE && !explicitLogin && requiresLineLoginForCustomization() && isLineIdentityAvailable()
     && !isLiffInClient()
     && !detectBrowserContext(window.navigator.userAgent || '').isInstagram) {
     const started = await startAutoAuthEntryForCustomization({
