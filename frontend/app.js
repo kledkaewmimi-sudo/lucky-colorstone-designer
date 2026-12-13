@@ -45,6 +45,9 @@ const CLEAN_EDGE_STONE_IDS = new Set([BERYL_STONE_ID, 'sunstone', 'green_jade'])
 
 // Clear session helper for testing/debugging
 const urlParams = new URLSearchParams(window.location.search);
+const IS_UAT_HOST = window.location.hostname === 'uat.customize.luckycolorstone.com'
+  || window.location.hostname.includes('lucky-colorstone-uat')
+  || window.location.hostname.endsWith('.lucky-colorstone.vercel.app');
 if (urlParams.has('clear') || urlParams.has('logout') || urlParams.has('clearStorage')) {
   localStorage.clear();
   sessionStorage.removeItem('lucky_colorstone_landing_dismissed');
@@ -1842,7 +1845,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // A valid OA handoff is the authoritative return path. Do not let a stale
   // auth-entry session hijack startup and reset the bracelet to Step 1.
   if (lineOaHandoffRequested) clearAutoAuthEntryState();
-  const autoAuthEntryRecovery = lineOaHandoffRequested
+  const autoAuthEntryRecovery = (lineOaHandoffRequested || IS_UAT_HOST)
     ? { ok: true, pending: false }
     : await recoverPendingAutoAuthEntry();
   const hasPendingAutoAuthEntryReturn = !lineOaHandoffRequested
@@ -3433,7 +3436,8 @@ async function startAutomaticPlanB(reason = 'AUTO_LOGIN_FAILED') {
 
 function canUseAutoAuthEntryForCustomization() {
   if (urlParams.get('explicit_login') === '1') return false;
-  return APP_ENV === 'production'
+  return !IS_UAT_HOST
+    && APP_ENV === 'production'
     && requiresLineLoginForCustomization()
     && !isLiffInClient()
     && !detectBrowserContext(window.navigator.userAgent || '').isInstagram
