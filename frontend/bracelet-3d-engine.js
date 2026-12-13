@@ -28,11 +28,13 @@ function getStoneDiameter(component = {}, node = {}) {
   }
   return 4;
 }
-function getCachedTexture(THREE, component, textureLoader, textureCache) {
+function getCachedTexture(THREE, component, textureLoader, textureCache, onTextureReady) {
   const imageUrl = getComponentImage(component);
   if (!imageUrl) return null;
   if (textureCache.has(imageUrl)) return textureCache.get(imageUrl);
-  const texture = textureLoader.load(imageUrl);
+  const texture = textureLoader.load(imageUrl, () => onTextureReady?.(), undefined, (error) => {
+    console.warn('[Step3 3D] Catalog stone image failed to load:', imageUrl, error);
+  });
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.generateMipmaps = true;
   texture.anisotropy = 4;
@@ -42,21 +44,21 @@ function getCachedTexture(THREE, component, textureLoader, textureCache) {
   textureCache.set(imageUrl, texture);
   return texture;
 }
-function makeGemMaterial(THREE, component, textureLoader, textureCache) {
+function makeGemMaterial(THREE, component, textureLoader, textureCache, onTextureReady) {
   const catalogColor = /^#?[0-9a-f]{6}$/i.test(String(component.color || ''))
     ? Number.parseInt(String(component.color).replace('#', ''), 16)
     : 0xb6a2c7;
   const material = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
-    roughness: 0.22,
+    roughness: 0.28,
     metalness: 0.01,
-    clearcoat: 0.9,
-    clearcoatRoughness: 0.12,
-    reflectivity: 0.78,
-    specularIntensity: 0.72
+    clearcoat: 0.68,
+    clearcoatRoughness: 0.2,
+    reflectivity: 0.62,
+    specularIntensity: 0.58
   });
   const imageUrl = getComponentImage(component);
-  const texture = getCachedTexture(THREE, component, textureLoader, textureCache);
+  const texture = getCachedTexture(THREE, component, textureLoader, textureCache, onTextureReady);
   if (texture) {
     material.map = texture;
     material.color.set(0xffffff);
@@ -92,7 +94,7 @@ function disposeGroup(group) {
     });
   });
 }
-function buildBraceletGroup(THREE, layout, textureLoader, textureCache) {
+function buildBraceletGroup(THREE, layout, textureLoader, textureCache, onTextureReady) {
   const group = new THREE.Group();
   const nodes = Array.isArray(layout?.nodes) ? layout.nodes : [];
   const circumferenceMm = Number(layout?.summary?.loopCircumferenceMm) || Number(layout?.summary?.braceletLengthMm) || 180;
@@ -170,7 +172,7 @@ function buildBraceletGroup(THREE, layout, textureLoader, textureCache) {
           polygonOffset: true,
           polygonOffsetFactor: -1
         });
-        const texture = getCachedTexture(THREE, component, textureLoader, textureCache);
+        const texture = getCachedTexture(THREE, component, textureLoader, textureCache, onTextureReady);
         faceMaterial.map = texture;
         const faceOffset = charmDepth / 2 + 0.035;
         const frontFace = new THREE.Mesh(new THREE.PlaneGeometry(charmWidth, charmHeight), faceMaterial);
@@ -186,7 +188,7 @@ function buildBraceletGroup(THREE, layout, textureLoader, textureCache) {
     } else {
       geometry = makeBeadGeometry(THREE, component);
       geometry.scale(diameterMm, diameterMm, diameterMm);
-      material = makeGemMaterial(THREE, component, textureLoader, textureCache);
+      material = makeGemMaterial(THREE, component, textureLoader, textureCache, onTextureReady);
     }
     const bead = new THREE.Mesh(geometry, material);
     if (type === 'charm' && Array.isArray(geometry.userData?.luckyCharmFaces)) {
@@ -215,18 +217,19 @@ export async function createBracelet3DEngine(container, initialLayout, options =
   scene.background = new THREE.Color(options.backgroundColor || 0xfaf8f4);
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 2000);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'low-power' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+  const mobileViewport = container.clientWidth <= 600;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobileViewport ? 1.25 : 1.6));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.0;
   renderer.domElement.setAttribute('aria-label', 'ภาพกำไลสามมิติ หมุนดูได้ทุกมุม');
   Object.assign(renderer.domElement.style, { display: 'block', width: '100%', height: '100%' });
   container.replaceChildren(renderer.domElement);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x8c8278, 1.9));
-  const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8c8278, 1.55));
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.9);
   keyLight.position.set(70, 90, 110);
   scene.add(keyLight);
-  const fillLight = new THREE.DirectionalLight(0xffe6c2, 1.0);
+  const fillLight = new THREE.DirectionalLight(0xffe6c2, 0.72);
   fillLight.position.set(-90, -30, 60);
   scene.add(fillLight);
   const braceletRoot = new THREE.Group();
@@ -291,7 +294,7 @@ export async function createBracelet3DEngine(container, initialLayout, options =
     const nextSignature = getLayoutSignature(layout);
     if (nextSignature === layoutSignature) return;
     // Reuse cached catalog textures and coalesce layout changes before rebuilding.
-    const nextGroup = buildBraceletGroup(THREE, layout, textureLoader, textureCache);
+    const nextGroup = buildBraceletGroup(THREE, layout, textureLoader, textureCache, render);
     const previousGroup = braceletGroup;
     braceletGroup = nextGroup;
     braceletRoot.add(nextGroup);
