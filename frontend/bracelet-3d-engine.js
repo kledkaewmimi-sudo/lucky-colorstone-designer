@@ -50,7 +50,7 @@ function makeGemMaterial(THREE, component, textureLoader) {
     // Catalog photos are standardized with the gemstone filling about 76% of
     // the square canvas. Crop away the white studio margin before mapping it
     // onto the spherical bead so the background does not become part of the gem.
-    const cropScale = 1 / 0.76;
+    const cropScale = 0.76;
     texture.repeat.set(cropScale, cropScale);
     texture.offset.set((1 - cropScale) / 2, (1 - cropScale) / 2);
     material.map = texture;
