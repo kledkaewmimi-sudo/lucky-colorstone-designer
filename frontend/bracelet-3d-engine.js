@@ -29,13 +29,17 @@ function getStoneDiameter(component = {}, node = {}) {
   return 4;
 }
 function makeGemMaterial(THREE, component, textureLoader) {
+  const catalogColor = /^#?[0-9a-f]{6}$/i.test(String(component.color || ''))
+    ? Number.parseInt(String(component.color).replace('#', ''), 16)
+    : 0xb6a2c7;
   const material = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
-    roughness: 0.24,
-    metalness: 0.015,
-    clearcoat: 0.82,
-    clearcoatRoughness: 0.14,
-    reflectivity: 0.68
+    roughness: 0.22,
+    metalness: 0.01,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.12,
+    reflectivity: 0.78,
+    specularIntensity: 0.72
   });
   const imageUrl = getComponentImage(component);
   if (imageUrl) {
@@ -47,19 +51,25 @@ function makeGemMaterial(THREE, component, textureLoader) {
       texture.colorSpace = THREE.SRGBColorSpace;
       material.map = texture;
       material.needsUpdate = true;
-    }, undefined, () => {
-      if (!material.userData?.luckyDisposed) material.color.set(0xb6a2c7);
+    }, undefined, (error) => {
+      if (!material.userData?.luckyDisposed) {
+        material.color.set(catalogColor);
+        console.warn('[Step3 3D] Catalog stone image failed to load:', imageUrl, error);
+      }
     });
     texture.colorSpace = THREE.SRGBColorSpace;
-    // Catalog photos are standardized with the gemstone filling about 76% of
-    // the square canvas. Crop away the white studio margin before mapping it
-    // onto the spherical bead so the background does not become part of the gem.
+    texture.generateMipmaps = true;
+    texture.anisotropy = 4;
+    // Catalog photos use a square canvas with the stone occupying roughly
+    // 76%. Crop to the photographed gemstone before wrapping it over the
+    // spherical mesh, preventing the white studio background from becoming
+    // a visible band around each bead.
     const cropScale = 0.76;
     texture.repeat.set(cropScale, cropScale);
     texture.offset.set((1 - cropScale) / 2, (1 - cropScale) / 2);
     material.map = texture;
   } else {
-    material.color.set(0xb6a2c7);
+    material.color.set(catalogColor);
   }
   return material;
 }
@@ -73,7 +83,7 @@ function makeBeadGeometry(THREE, component) {
   if (shape.includes('cube') || shape.includes('square')) return new THREE.BoxGeometry(1, 1, 1);
   if (shape.includes('hex')) return new THREE.IcosahedronGeometry(0.5, 1);
   if (shape.includes('irregular')) return new THREE.IcosahedronGeometry(0.5, 2);
-  return new THREE.SphereGeometry(0.5, 32, 24);
+  return new THREE.SphereGeometry(0.5, 48, 36);
 }
 function disposeGroup(group) {
   group.traverse((object) => {
