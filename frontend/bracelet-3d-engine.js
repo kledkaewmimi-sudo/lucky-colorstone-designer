@@ -40,11 +40,15 @@ function makeGemMaterial(THREE, component, textureLoader) {
   const imageUrl = getComponentImage(component);
   if (imageUrl) {
     const texture = textureLoader.load(imageUrl, () => {
+      if (material.userData?.luckyDisposed) {
+        texture.dispose();
+        return;
+      }
       texture.colorSpace = THREE.SRGBColorSpace;
       material.map = texture;
       material.needsUpdate = true;
     }, undefined, () => {
-      material.color.set(0xb6a2c7);
+      if (!material.userData?.luckyDisposed) material.color.set(0xb6a2c7);
     });
     texture.colorSpace = THREE.SRGBColorSpace;
     // Catalog photos are standardized with the gemstone filling about 76% of
@@ -78,6 +82,8 @@ function disposeGroup(group) {
     const materials = Array.isArray(object.material) ? object.material : [object.material];
     materials.forEach((material) => {
       if (!material) return;
+      material.userData = material.userData || {};
+      material.userData.luckyDisposed = true;
       if (material.map) material.map.dispose();
       material.dispose();
     });
@@ -120,7 +126,16 @@ function buildBraceletGroup(THREE, layout, textureLoader) {
       const imageUrl = getComponentImage(component);
       material = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, alphaTest: 0.025, side: THREE.DoubleSide, depthWrite: false });
       if (imageUrl) {
-        const texture = textureLoader.load(imageUrl, () => { texture.colorSpace = THREE.SRGBColorSpace; material.needsUpdate = true; }, undefined, () => { material.color.set(0xd8c8e5); });
+        const texture = textureLoader.load(imageUrl, () => {
+          if (material.userData?.luckyDisposed) {
+            texture.dispose();
+            return;
+          }
+          texture.colorSpace = THREE.SRGBColorSpace;
+          material.needsUpdate = true;
+        }, undefined, () => {
+          if (!material.userData?.luckyDisposed) material.color.set(0xd8c8e5);
+        });
         texture.colorSpace = THREE.SRGBColorSpace;
         material.map = texture;
       } else {
@@ -202,13 +217,42 @@ export async function createBracelet3DEngine(container, initialLayout, options =
   };
   const observer = new ResizeObserver(resize);
   observer.observe(container);
+  let layoutSignature = '';
+  const getLayoutSignature = (layout) => JSON.stringify({
+    circumference: layout?.summary?.loopCircumferenceMm ?? layout?.summary?.braceletLengthMm ?? 180,
+    nodes: (Array.isArray(layout?.nodes) ? layout.nodes : []).map((node) => {
+      const component = node?.component || {};
+      return {
+        id: component.uniqueId ?? component.id ?? node?.index,
+        type: component.type,
+        placed: Boolean(node?.isPlaced),
+        angle: Number(node?.centerAngle) || 0,
+        size: node?.sizeMm,
+        renderSize: component.renderSizeMm,
+        nominalSize: component.nominalProductSizeMm,
+        width: component.pendantBodyWidthMm,
+        height: component.pendantBodyHeightMm,
+        image: getComponentImage(component),
+        color: component.color,
+        shape: component.renderShape
+      };
+    })
+  });
   const setLayout = (layout) => {
-    if (braceletGroup) {
-      braceletRoot.remove(braceletGroup);
-      disposeGroup(braceletGroup);
+    if (disposed) return;
+    const nextSignature = getLayoutSignature(layout);
+    if (nextSignature === layoutSignature) return;
+    // Build the next scene graph before swapping it in. This avoids a blank frame
+    // during rapid add/remove/replace operations from Step 3.
+    const nextGroup = buildBraceletGroup(THREE, layout, textureLoader);
+    const previousGroup = braceletGroup;
+    braceletGroup = nextGroup;
+    braceletRoot.add(nextGroup);
+    if (previousGroup) {
+      braceletRoot.remove(previousGroup);
+      disposeGroup(previousGroup);
     }
-    braceletGroup = buildBraceletGroup(THREE, layout, textureLoader);
-    braceletRoot.add(braceletGroup);
+    layoutSignature = nextSignature;
     const circumference = Number(layout?.summary?.loopCircumferenceMm) || Number(layout?.summary?.braceletLengthMm) || 180;
     const extent = Math.max(1, circumference / (Math.PI * 2));
     distance = Math.max(82, extent * 3.35);
