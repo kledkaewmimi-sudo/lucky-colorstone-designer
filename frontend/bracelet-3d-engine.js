@@ -57,7 +57,6 @@ function makeGemMaterial(THREE, component, textureLoader, textureCache, onTextur
     reflectivity: 0.62,
     specularIntensity: 0.58
   });
-  const imageUrl = getComponentImage(component);
   const texture = getCachedTexture(THREE, component, textureLoader, textureCache, onTextureReady);
   if (texture) {
     material.map = texture;
