@@ -229,7 +229,8 @@ function getCatalogImageVersion(item = {}) {
 }
 
 export function withCatalogImageVersion(imageUrl, item = {}) {
-  const value = String(imageUrl || "").trim();
+  const rawImageUrl = typeof imageUrl === "string" ? imageUrl : (imageUrl?.primary || imageUrl?.url || imageUrl?.src || "");
+  const value = String(rawImageUrl || "").trim();
   if (!isLocalCatalogAssetUrl(value)) return value;
 
   const version = getCatalogImageVersion(item);
