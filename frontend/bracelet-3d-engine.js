@@ -112,7 +112,7 @@ function buildBraceletGroup(THREE, layout) {
     const diameterMm = getPhysicalDiameter(component, node);
     const beadRadius = Math.max(0.65, diameterMm / 2);
     const geometry = type === 'spacer'
-      ? new THREE.SphereGeometry(beadRadius, 20, 12)
+      ? new THREE.SphereGeometry(0.5, 20, 12)
       : makeBeadGeometry(THREE, component);
     geometry.scale(beadRadius * 2, beadRadius * 2, beadRadius * 2);
 
@@ -171,7 +171,6 @@ export async function createBracelet3DEngine(container, initialLayout, options =
   scene.add(braceletRoot);
   let braceletGroup = null;
   let disposed = false;
-  let frameId = 0;
 
   const resize = () => {
     if (disposed) return;
@@ -208,7 +207,6 @@ export async function createBracelet3DEngine(container, initialLayout, options =
   const render = () => {
     if (disposed) return;
     renderer.render(scene, camera);
-    frameId = window.requestAnimationFrame(render);
   };
 
   replaceLayout(initialLayout);
@@ -221,14 +219,11 @@ export async function createBracelet3DEngine(container, initialLayout, options =
     setLayout: replaceLayout,
     setHorizontalRotation(radians) {
       braceletRoot.rotation.y = Number(radians) || 0;
-    },
-    setAutoRotate(enabled) {
-      braceletRoot.userData.autoRotate = Boolean(enabled);
+      render();
     },
     dispose() {
       if (disposed) return;
       disposed = true;
-      window.cancelAnimationFrame(frameId);
       observer.disconnect();
       braceletRoot.traverse((object) => {
         if (!object.isMesh) return;
