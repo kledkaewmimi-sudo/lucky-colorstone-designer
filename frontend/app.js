@@ -620,6 +620,28 @@ const SPACER_CATALOG = Object.freeze([
     displayOrder: 80
   },
   {
+    id: 'princess_crown',
+    sku: 'SP-PRINCESS-CROWN',
+    nameTh: 'Princess Crown',
+    nameEn: 'Princess Crown',
+    type: 'flat-spacer',
+    presentation: 'center-threaded',
+    color: 'gold',
+    image: '/assets/charms/princess_crown.webp',
+    displaySizeMm: 9,
+    effectiveLengthMm: 9,
+    packingLengthMm: 9,
+    renderSizeMm: 9,
+    renderWidthMm: 9,
+    renderHeightMm: 12.5,
+    attachmentLoopMm: 0,
+    price: 99,
+    manualCost: 5,
+    stockQty: 100,
+    inStock: true,
+    isActive: true,
+    displayOrder: 100
+  },
     id: 'pony',
     sku: 'SP-PONY',
     nameTh: '\u0E21\u0E49\u0E32\u0E41\u0E2B\u0E48\u0E07\u0E1D\u0E31\u0E19',
@@ -10743,8 +10765,10 @@ function renderBraceletCanvasFull(resolvedLayout = createCurrentBraceletResolved
           }
         });
       } else if (component.type === 'spacer') {
-        const spacerSizePx = getSpacerRenderFrameSizePx(component, summary.scaleMmToPx);
+        const spacerFrame = getSpacerRenderFrameDimensionsPx(component, summary.scaleMmToPx);
+        const spacerSizePx = spacerFrame.widthPx;
         const halfSpacer = spacerSizePx / 2;
+        const halfSpacerHeight = spacerFrame.heightPx / 2;
         const spacerImageUrl = withCatalogImageVersion(component.image || '', component);
         const angleDeg = getResolvedNodeRotationRad(node) * 180 / Math.PI;
 
@@ -10759,17 +10783,17 @@ function renderBraceletCanvasFull(resolvedLayout = createCurrentBraceletResolved
           const img = createComponentSvgImage(spacerImageUrl);
           const spacerBounds = spacerImageUrl ? charmVisibleBoundsCache.get(spacerImageUrl) : null;
           if (spacerBounds) {
-            const placement = getVisibleBoundsPlacement(spacerSizePx, spacerSizePx, null, spacerBounds);
+            const placement = getVisibleBoundsPlacement(spacerFrame.widthPx, spacerFrame.heightPx, null, spacerBounds);
             img.setAttribute("x", bx - halfSpacer + placement.x);
-            img.setAttribute("y", by - halfSpacer + placement.y);
+            img.setAttribute("y", by - halfSpacerHeight + placement.y);
             img.setAttribute("width", placement.width);
             img.setAttribute("height", placement.height);
             img.setAttribute("preserveAspectRatio", "none");
           } else {
             img.setAttribute("x", bx - halfSpacer);
-            img.setAttribute("y", by - halfSpacer);
-            img.setAttribute("width", spacerSizePx);
-            img.setAttribute("height", spacerSizePx);
+            img.setAttribute("y", by - halfSpacerHeight);
+            img.setAttribute("width", spacerFrame.widthPx);
+            img.setAttribute("height", spacerFrame.heightPx);
             img.setAttribute("preserveAspectRatio", "xMidYMid meet");
             if (spacerImageUrl) {
               scheduleCharmVisibleBoundsDetection(spacerImageUrl);
@@ -13383,12 +13407,20 @@ function getContainImagePlacement(frameWidth, frameHeight, image = null) {
   };
 }
 
-function getSpacerRenderFrameSizePx(component, scaleMmToPx, fallbackSizePx = 0) {
+function getSpacerRenderFrameDimensionsPx(component, scaleMmToPx, fallbackSizePx = 0) {
+  const renderWidthMm = Number(component?.renderWidthMm);
+  const renderHeightMm = Number(component?.renderHeightMm);
   const renderSizeMm = Number(component?.renderSizeMm ?? component?.sizeMm);
-  const frameSizePx = Number.isFinite(renderSizeMm) && renderSizeMm > 0
-    ? renderSizeMm * scaleMmToPx
-    : fallbackSizePx;
-  return Math.max(0, frameSizePx);
+  const fallbackMm = Number.isFinite(renderSizeMm) && renderSizeMm > 0 ? renderSizeMm : 0;
+  const widthMm = Number.isFinite(renderWidthMm) && renderWidthMm > 0 ? renderWidthMm : fallbackMm;
+  const heightMm = Number.isFinite(renderHeightMm) && renderHeightMm > 0 ? renderHeightMm : fallbackMm;
+  return {
+    widthPx: Math.max(0, (widthMm || fallbackSizePx / (scaleMmToPx || 1)) * scaleMmToPx),
+    heightPx: Math.max(0, (heightMm || fallbackSizePx / (scaleMmToPx || 1)) * scaleMmToPx)
+  };
+}
+function getSpacerRenderFrameSizePx(component, scaleMmToPx, fallbackSizePx = 0) {
+  return getSpacerRenderFrameDimensionsPx(component, scaleMmToPx, fallbackSizePx).widthPx;
 }
 
 // Asynchronously pre-load render texture images
@@ -13519,8 +13551,10 @@ async function generateImageExports(subtotal, discount, finalPrice, aggregatedSt
         ctx.restore();
       }
     } else if (component.type === 'spacer' && imgObj) {
-      const spacerSizePx = getSpacerRenderFrameSizePx(component, node.renderScalePxPerMm || 0, bRadiusPx * 2);
+      const spacerFrame = getSpacerRenderFrameDimensionsPx(component, node.renderScalePxPerMm || 0, bRadiusPx * 2);
+      const spacerSizePx = spacerFrame.widthPx;
       const halfSpacer = spacerSizePx / 2;
+      const halfSpacerHeight = spacerFrame.heightPx / 2;
       if (component.spacerShape === 'ball') {
         const spacerBounds = getVisibleImageBounds(imgObj, imgUrl);
         const placement = getVisibleBoundsPlacement(spacerSizePx, spacerSizePx, imgObj, spacerBounds);
@@ -13541,12 +13575,12 @@ async function generateImageExports(subtotal, discount, finalPrice, aggregatedSt
           ? component.visualBounds[0]
           : (imgObj ? getVisibleImageBounds(imgObj, imgUrl) : null);
         const placement = explicitBounds
-          ? getVisibleBoundsPlacement(spacerSizePx, spacerSizePx, imgObj, explicitBounds)
-          : getContainImagePlacement(spacerSizePx, spacerSizePx, imgObj);
+          ? getVisibleBoundsPlacement(spacerFrame.widthPx, spacerFrame.heightPx, imgObj, explicitBounds)
+          : getContainImagePlacement(spacerFrame.widthPx, spacerFrame.heightPx, imgObj);
         ctx.drawImage(
           imgObj,
           -halfSpacer + placement.x,
-          -halfSpacer + placement.y,
+          -halfSpacerHeight + placement.y,
           placement.width,
           placement.height
         );
