@@ -28,7 +28,21 @@ function getStoneDiameter(component = {}, node = {}) {
   }
   return 4;
 }
-function makeGemMaterial(THREE, component, textureLoader) {
+function getCachedTexture(THREE, component, textureLoader, textureCache) {
+  const imageUrl = getComponentImage(component);
+  if (!imageUrl) return null;
+  if (textureCache.has(imageUrl)) return textureCache.get(imageUrl);
+  const texture = textureLoader.load(imageUrl);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.generateMipmaps = true;
+  texture.anisotropy = 4;
+  const cropScale = 0.76;
+  texture.repeat.set(cropScale, cropScale);
+  texture.offset.set((1 - cropScale) / 2, (1 - cropScale) / 2);
+  textureCache.set(imageUrl, texture);
+  return texture;
+}
+function makeGemMaterial(THREE, component, textureLoader, textureCache) {
   const catalogColor = /^#?[0-9a-f]{6}$/i.test(String(component.color || ''))
     ? Number.parseInt(String(component.color).replace('#', ''), 16)
     : 0xb6a2c7;
@@ -42,32 +56,10 @@ function makeGemMaterial(THREE, component, textureLoader) {
     specularIntensity: 0.72
   });
   const imageUrl = getComponentImage(component);
-  if (imageUrl) {
-    const texture = textureLoader.load(imageUrl, () => {
-      if (material.userData?.luckyDisposed) {
-        texture.dispose();
-        return;
-      }
-      texture.colorSpace = THREE.SRGBColorSpace;
-      material.map = texture;
-      material.needsUpdate = true;
-    }, undefined, (error) => {
-      if (!material.userData?.luckyDisposed) {
-        material.color.set(catalogColor);
-        console.warn('[Step3 3D] Catalog stone image failed to load:', imageUrl, error);
-      }
-    });
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.generateMipmaps = true;
-    texture.anisotropy = 4;
-    // Catalog photos use a square canvas with the stone occupying roughly
-    // 76%. Crop to the photographed gemstone before wrapping it over the
-    // spherical mesh, preventing the white studio background from becoming
-    // a visible band around each bead.
-    const cropScale = 0.76;
-    texture.repeat.set(cropScale, cropScale);
-    texture.offset.set((1 - cropScale) / 2, (1 - cropScale) / 2);
+  const texture = getCachedTexture(THREE, component, textureLoader, textureCache);
+  if (texture) {
     material.map = texture;
+    material.color.set(0xffffff);
   } else {
     material.color.set(catalogColor);
   }
@@ -94,12 +86,13 @@ function disposeGroup(group) {
       if (!material) return;
       material.userData = material.userData || {};
       material.userData.luckyDisposed = true;
-      if (material.map) material.map.dispose();
+      // Textures are shared and owned by the engine-level cache.
+      // Disposing one bead must not invalidate the same stone image on other beads.
       material.dispose();
     });
   });
 }
-function buildBraceletGroup(THREE, layout, textureLoader) {
+function buildBraceletGroup(THREE, layout, textureLoader, textureCache) {
   const group = new THREE.Group();
   const nodes = Array.isArray(layout?.nodes) ? layout.nodes : [];
   const circumferenceMm = Number(layout?.summary?.loopCircumferenceMm) || Number(layout?.summary?.braceletLengthMm) || 180;
@@ -177,17 +170,7 @@ function buildBraceletGroup(THREE, layout, textureLoader) {
           polygonOffset: true,
           polygonOffsetFactor: -1
         });
-        const texture = textureLoader.load(imageUrl, () => {
-          if (faceMaterial.userData?.luckyDisposed) {
-            texture.dispose();
-            return;
-          }
-          texture.colorSpace = THREE.SRGBColorSpace;
-          faceMaterial.needsUpdate = true;
-        }, undefined, () => {
-          if (!faceMaterial.userData?.luckyDisposed) faceMaterial.color.set(0xd8c8e5);
-        });
-        texture.colorSpace = THREE.SRGBColorSpace;
+        const texture = getCachedTexture(THREE, component, textureLoader, textureCache);
         faceMaterial.map = texture;
         const faceOffset = charmDepth / 2 + 0.035;
         const frontFace = new THREE.Mesh(new THREE.PlaneGeometry(charmWidth, charmHeight), faceMaterial);
@@ -203,7 +186,7 @@ function buildBraceletGroup(THREE, layout, textureLoader) {
     } else {
       geometry = makeBeadGeometry(THREE, component);
       geometry.scale(diameterMm, diameterMm, diameterMm);
-      material = makeGemMaterial(THREE, component, textureLoader);
+      material = makeGemMaterial(THREE, component, textureLoader, textureCache);
     }
     const bead = new THREE.Mesh(geometry, material);
     if (type === 'charm' && Array.isArray(geometry.userData?.luckyCharmFaces)) {
@@ -249,6 +232,7 @@ export async function createBracelet3DEngine(container, initialLayout, options =
   const braceletRoot = new THREE.Group();
   scene.add(braceletRoot);
   const textureLoader = new THREE.TextureLoader();
+  const textureCache = new Map();
   let braceletGroup = null;
   let disposed = false;
   let theta = 0;
@@ -300,13 +284,14 @@ export async function createBracelet3DEngine(container, initialLayout, options =
       };
     })
   });
-  const setLayout = (layout) => {
+  let pendingLayout = null;
+  let pendingLayoutFrame = null;
+  const applyLayout = (layout) => {
     if (disposed) return;
     const nextSignature = getLayoutSignature(layout);
     if (nextSignature === layoutSignature) return;
-    // Build the next scene graph before swapping it in. This avoids a blank frame
-    // during rapid add/remove/replace operations from Step 3.
-    const nextGroup = buildBraceletGroup(THREE, layout, textureLoader);
+    // Reuse cached catalog textures and coalesce layout changes before rebuilding.
+    const nextGroup = buildBraceletGroup(THREE, layout, textureLoader, textureCache);
     const previousGroup = braceletGroup;
     braceletGroup = nextGroup;
     braceletRoot.add(nextGroup);
@@ -317,10 +302,22 @@ export async function createBracelet3DEngine(container, initialLayout, options =
     layoutSignature = nextSignature;
     const circumference = Number(layout?.summary?.loopCircumferenceMm) || Number(layout?.summary?.braceletLengthMm) || 180;
     const extent = Math.max(1, circumference / (Math.PI * 2));
-    // Match the 2D SVG's visual footprint inside the same 240px mobile canvas.
-    // The earlier camera distance made the 3D loop noticeably larger than its 2D counterpart.
     distance = Math.max(120, extent * 4.9);
     updateCamera();
+  };
+  const setLayout = (layout) => {
+    if (disposed) return;
+    pendingLayout = layout;
+    if (pendingLayoutFrame !== null) return;
+    // Defer 3D work until the next frame so the tap and the canonical 2D update
+    // are not blocked by geometry/material creation. Multiple rapid taps collapse
+    // into one rebuild using the latest resolved layout.
+    pendingLayoutFrame = requestAnimationFrame(() => {
+      pendingLayoutFrame = null;
+      const latestLayout = pendingLayout;
+      pendingLayout = null;
+      applyLayout(latestLayout);
+    });
   };
   const stopAutoRotate = () => {
     if (autoRotateFrame !== null) cancelAnimationFrame(autoRotateFrame);
@@ -335,7 +332,7 @@ export async function createBracelet3DEngine(container, initialLayout, options =
     autoRotateFrame = requestAnimationFrame(autoRotateTick);
   };
   resize();
-  setLayout(initialLayout);
+  applyLayout(initialLayout);
   return {
     renderer, scene, camera,
     setLayout,
@@ -362,8 +359,13 @@ export async function createBracelet3DEngine(container, initialLayout, options =
       if (disposed) return;
       stopAutoRotate();
       disposed = true;
+      if (pendingLayoutFrame !== null) cancelAnimationFrame(pendingLayoutFrame);
+      pendingLayoutFrame = null;
+      pendingLayout = null;
       observer.disconnect();
       if (braceletGroup) disposeGroup(braceletGroup);
+      textureCache.forEach((texture) => texture.dispose());
+      textureCache.clear();
       renderer.dispose();
       renderer.domElement.remove();
     }
