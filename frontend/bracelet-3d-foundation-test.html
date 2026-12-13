@@ -41,11 +41,13 @@
         return {
           index, isPlaced: true, centerAngle: angle, sizeMm: index % 4 === 0 ? 2 : 4,
           component: {
-            type: index % 7 === 0 ? 'spacer' : 'stone',
+            type: index % 11 === 0 ? 'charm' : index % 7 === 0 ? 'spacer' : 'stone',
             stoneId: isRose ? 'rose-quartz' : 'amethyst',
             color: '#d2b16f',
             renderSizeMm: index % 4 === 0 ? 2 : 4,
             nominalProductSizeMm: index % 4 === 0 ? 2 : 4,
+            pendantBodyWidthMm: 7,
+            pendantBodyHeightMm: 10,
             visualImage: '',
             uniqueId: `test-${index}`
           }
