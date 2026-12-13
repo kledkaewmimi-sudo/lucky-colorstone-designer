@@ -642,6 +642,7 @@ const SPACER_CATALOG = Object.freeze([
     isActive: true,
     displayOrder: 100
   },
+  {
     id: 'pony',
     sku: 'SP-PONY',
     nameTh: '\u0E21\u0E49\u0E32\u0E41\u0E2B\u0E48\u0E07\u0E1D\u0E31\u0E19',
