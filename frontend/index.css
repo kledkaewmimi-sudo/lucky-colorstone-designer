@@ -1085,7 +1085,11 @@ option {
   object-fit: contain;
   width: auto;
   height: auto;
-  filter: drop-shadow(0 2px 3px rgba(64, 48, 77, 0.14));
+  /* The current master WebP has a white matte. Multiply blends white pixels
+     into the card surface so the gemstone reads as a cut-out with no tile. */
+  mix-blend-mode: multiply;
+  filter: none;
+  background: transparent;
   -webkit-user-drag: none;
   user-select: none;
 }
