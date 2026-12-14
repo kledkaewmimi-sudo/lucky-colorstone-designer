@@ -1062,8 +1062,8 @@ option {
 
 .bead-size-copy {
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
-  align-items: start;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: center;
   column-gap: 10px;
   min-width: 0;
   flex: 1 1 auto;
@@ -1071,12 +1071,58 @@ option {
 
 .bead-size-preview {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  min-height: 32px;
-  min-width: 24px;
+  min-height: 38px;
+  min-width: 38px;
   flex: 0 0 auto;
-  padding-top: 4px;
+  padding: 0;
+}
+
+.bead-preview-image {
+  display: block;
+  flex: 0 0 auto;
+  object-fit: contain;
+  width: auto;
+  height: auto;
+  filter: drop-shadow(0 2px 3px rgba(64, 48, 77, 0.14));
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.bead-preview-image-sm {
+  width: 20px;
+  height: 20px;
+}
+
+.bead-preview-image-md {
+  width: 25px;
+  height: 25px;
+}
+
+.bead-preview-image-lg {
+  width: 30px;
+  height: 30px;
+}
+
+.bead-size-preview-mixed {
+  align-items: center;
+  gap: 2px;
+}
+
+.bead-size-preview-mixed .bead-preview-image-sm {
+  width: 13px;
+  height: 13px;
+}
+
+.bead-size-preview-mixed .bead-preview-image-md {
+  width: 18px;
+  height: 18px;
+}
+
+.bead-size-preview-mixed .bead-preview-image-lg {
+  width: 23px;
+  height: 23px;
 }
 
 .bead-size-details {
