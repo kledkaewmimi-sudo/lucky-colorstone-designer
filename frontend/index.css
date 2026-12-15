@@ -8391,3 +8391,12 @@ body:has(.lumi-shell){height:100%;overflow:hidden;overscroll-behavior:none}
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Step 4: let the full order summary define the scroll height.
+   The shared .step-view.active height:100% constrained this long content to
+   the viewport, so the sticky footer visually covered the lower sections.
+   Keep Step 4 in normal document flow and reserve the existing footer clearance. */
+#stepView4.step-view.active {
+  height: auto;
+  min-height: 100%;
+  flex: 0 0 auto;
+}
